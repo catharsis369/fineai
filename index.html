@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<!-- СЃРѕРІРїР°РґР°РµС‚ СЃ С„РѕРЅРѕРј СЃС‚СЂР°РЅРёС†С‹; РїСЂРё СЃРјРµРЅРµ С‚РµРјС‹ РѕР±РЅРѕРІР»СЏРµС‚СЃСЏ РёР· app.js -->
+<!-- совпадает с фоном страницы; при смене темы обновляется из app.js -->
 <meta name="theme-color" content="#F4F1FC" />
-<!-- РњР°СЂРєР° FineAI, СѓС‚РѕР»С‰С‘РЅРЅС‹Р№ РІР°СЂРёР°РЅС‚ РґР»СЏ 16px (РёСЃС…РѕРґРЅРёРє: brand/favicon.svg) -->
+<!-- Марка FineAI, утолщённый вариант для 16px (исходник: brand/favicon.svg) -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236C4DF6'/%3E%3Crect x='29' y='23' width='16' height='54' rx='4' fill='%23FFFFFF'/%3E%3Crect x='29' y='23' width='43' height='16' rx='4' fill='%23FFFFFF'/%3E%3Crect x='29' y='48' width='33' height='16' rx='4' fill='%23C8F135'/%3E%3C/svg%3E" />
-<title>FineAI вЂ” С„РёРЅР°РЅСЃРѕРІС‹Р№ РјРµРЅРµРґР¶РµСЂ</title>
+<title>FineAI — финансовый менеджер</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<!-- ?v= РѕР±СЏР·Р°С‚РµР»РµРЅ: Р±РµР· РЅРµРіРѕ РїРѕСЃР»Рµ РѕР±РЅРѕРІР»РµРЅРёСЏ С‡Р°СЃС‚СЊ Р»СЋРґРµР№ РїРѕР»СѓС‡Р°РµС‚ РЅРѕРІС‹Р№ HTML
-     СЃРѕ СЃС‚Р°СЂС‹Рј CSS/JS РёР· РєСЌС€Р°. РџРѕРґРЅРёРјР°С‚СЊ РЅРѕРјРµСЂ РїСЂРё РљРђР–Р”РћР™ РІС‹РєР»Р°РґРєРµ. -->
+<!-- ?v= обязателен: без него после обновления часть людей получает новый HTML
+     со старым CSS/JS из кэша. Поднимать номер при КАЖДОЙ выкладке. -->
 <style>
 /* ============================================================
    FineAI — design system v5-BOLD «спектральный кошелёк»
@@ -854,7 +854,7 @@ input,textarea,select{font-family:inherit;}
     <!-- Header -->
     <header class="app-head">
       <div class="brand">
-        <!-- РњР°СЂРєР°: brand/logo-mark.svg, РёРЅР»Р°Р№РЅРѕРј С‡С‚РѕР±С‹ РЅРµ С‚СЏРЅСѓС‚СЊ Р»РёС€РЅРёР№ Р·Р°РїСЂРѕСЃ -->
+        <!-- Марка: brand/logo-mark.svg, инлайном чтобы не тянуть лишний запрос -->
         <svg class="brand-mark" viewBox="0 0 100 100" role="img" aria-label="FineAI">
           <rect width="100" height="100" rx="26" fill="#6C4DF6"/>
           <rect x="31" y="26" width="13" height="48" rx="3.5" fill="#FFFFFF"/>
@@ -863,120 +863,120 @@ input,textarea,select{font-family:inherit;}
         </svg>
         <div class="brand-txt">
           <span class="brand-name">FineAI</span>
-          <span class="brand-sub" id="brandBalance">вЂ” СЃСѓРј</span>
+          <span class="brand-sub" id="brandBalance">— сум</span>
         </div>
       </div>
       <div class="head-actions">
-        <button class="head-btn" id="themeBtn" aria-label="РўРµРјР°"></button>
-        <button class="head-btn" id="settingsBtn" aria-label="РќР°СЃС‚СЂРѕР№РєРё" data-ic="settings"></button>
+        <button class="head-btn" id="themeBtn" aria-label="Тема"></button>
+        <button class="head-btn" id="settingsBtn" aria-label="Настройки" data-ic="settings"></button>
       </div>
     </header>
 
     <!-- Screens container -->
     <main id="screens">
-      <!-- ============ Р’Р’РћР” ============ -->
+      <!-- ============ ВВОД ============ -->
       <section class="screen" data-screen="add">
         <div class="hero">
-          <h1 class="hero-title">Р§С‚Рѕ РїРѕ РґРµРЅСЊРіР°Рј?</h1>
-          <p class="hero-sub">РќР°РїРёС€Рё РєР°Рє РґСѓРјР°РµС€СЊ вЂ” <b>В«100Рє Р·Р° С‚Р°РєСЃРёВ»</b>, <b>В«РїРѕР»СѓС‡РёР» Р·Рї 5 РјР»РЅВ»</b>, <b>В«СЃРЅСЏР» 500Рє СЃ РєР°СЂС‚С‹В»</b></p>
+          <h1 class="hero-title">Что по деньгам?</h1>
+          <p class="hero-sub">Напиши как думаешь — <b>«100к за такси»</b>, <b>«получил зп 5 млн»</b>, <b>«снял 500к с карты»</b></p>
         </div>
 
         <div class="input-card">
           <textarea id="nlInput" class="nl-input" rows="2"
-            placeholder="РќР°РїСЂРёРјРµСЂ: 250Рє РїСЂРѕРґСѓРєС‚С‹ СЃ РєР°СЂС‚С‹"></textarea>
+            placeholder="Например: 250к продукты с карты"></textarea>
           <div class="input-row">
-            <button class="ghost-btn" id="micBtn" aria-label="Р“РѕР»РѕСЃРѕРІРѕР№ РІРІРѕРґ вЂ” СЃРєРѕСЂРѕ" data-ic="mic"></button>
-            <button class="pill-btn accent" id="parseBtn">Р Р°Р·РѕР±СЂР°С‚СЊ<span data-ic="arrow-right" data-ic-size="16"></span></button>
+            <button class="ghost-btn" id="micBtn" aria-label="Голосовой ввод — скоро" data-ic="mic"></button>
+            <button class="pill-btn accent" id="parseBtn">Разобрать<span data-ic="arrow-right" data-ic-size="16"></span></button>
           </div>
         </div>
 
         <!-- Parse preview -->
         <div class="preview-card hidden" id="previewCard">
           <div class="preview-head">
-            <span class="preview-type" id="pvType">Р Р°СЃС…РѕРґ</span>
-            <button class="flip-btn" id="flipType">в‡„ СЃРјРµРЅРёС‚СЊ</button>
+            <span class="preview-type" id="pvType">Расход</span>
+            <button class="flip-btn" id="flipType">⇄ сменить</button>
           </div>
           <div class="preview-amount" id="pvAmount">0</div>
 
           <div class="chips" id="pvChips"></div>
 
           <label class="note-field">
-            <span>РљРѕРјРјРµРЅС‚Р°СЂРёР№</span>
-            <input type="text" id="pvNote" placeholder="РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ" />
+            <span>Комментарий</span>
+            <input type="text" id="pvNote" placeholder="необязательно" />
           </label>
 
           <div class="preview-actions">
-            <button class="pill-btn ghost" id="cancelParse">РћС‚РјРµРЅР°</button>
-            <button class="pill-btn accent" id="saveTx">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
+            <button class="pill-btn ghost" id="cancelParse">Отмена</button>
+            <button class="pill-btn accent" id="saveTx">Сохранить</button>
           </div>
         </div>
 
-        <!-- РС‚РѕРі РґРЅСЏ: РєР°Р¶РґР°СЏ Р·Р°РїРёСЃСЊ СЃСЂР°Р·Сѓ РґРІРёРіР°РµС‚ РІРёРґРёРјСѓСЋ С†РёС„СЂСѓ -->
+        <!-- Итог дня: каждая запись сразу двигает видимую цифру -->
         <div class="day-summary hidden" id="daySummary"></div>
 
         <div class="recent-block">
-          <div class="section-label">РџРѕСЃР»РµРґРЅРµРµ</div>
+          <div class="section-label">Последнее</div>
           <div id="recentList" class="tx-list compact"></div>
         </div>
       </section>
 
-      <!-- ============ РРЎРўРћР РРЇ ============ -->
+      <!-- ============ ИСТОРИЯ ============ -->
       <section class="screen hidden" data-screen="history">
         <div class="hero small">
-          <h1 class="hero-title">РСЃС‚РѕСЂРёСЏ</h1>
+          <h1 class="hero-title">История</h1>
         </div>
         <div class="tabs" id="historyTabs">
-          <button class="tab active" data-htab="tx">РћРїРµСЂР°С†РёРё</button>
-          <button class="tab" data-htab="cat">РљР°С‚РµРіРѕСЂРёРё</button>
+          <button class="tab active" data-htab="tx">Операции</button>
+          <button class="tab" data-htab="cat">Категории</button>
         </div>
 
         <div data-hview="tx">
           <div class="search-row">
-            <input type="text" id="txSearch" class="search-input" placeholder="РџРѕРёСЃРє РїРѕ РѕРїРµСЂР°С†РёСЏРј" />
+            <input type="text" id="txSearch" class="search-input" placeholder="Поиск по операциям" />
             <select id="txFilter" class="filter-select">
-              <option value="all">Р’СЃРµ</option>
-              <option value="expense">Р Р°СЃС…РѕРґС‹</option>
-              <option value="income">Р”РѕС…РѕРґС‹</option>
+              <option value="all">Все</option>
+              <option value="expense">Расходы</option>
+              <option value="income">Доходы</option>
             </select>
           </div>
           <div id="fullTxList" class="tx-list"></div>
         </div>
 
         <div data-hview="cat" class="hidden">
-          <div class="section-label">Р“Р»РѕСЃСЃР°СЂРёР№ РєР°С‚РµРіРѕСЂРёР№</div>
+          <div class="section-label">Глоссарий категорий</div>
           <div id="catGlossary" class="cat-glossary"></div>
         </div>
       </section>
 
-      <!-- ============ Р”РђРЁР‘РћР Р” ============ -->
+      <!-- ============ ДАШБОРД ============ -->
       <section class="screen hidden" data-screen="dash">
         <div class="hero small">
-          <h1 class="hero-title">Р”Р°С€Р±РѕСЂРґ</h1>
+          <h1 class="hero-title">Дашборд</h1>
           <div class="month-switch">
-            <button id="prevMonth">вЂ№</button>
-            <span id="monthLabel">вЂ”</span>
-            <button id="nextMonth">вЂє</button>
+            <button id="prevMonth">‹</button>
+            <span id="monthLabel">—</span>
+            <button id="nextMonth">›</button>
           </div>
         </div>
 
         <div class="stat-duo">
           <div class="stat-card income">
-            <span class="stat-cap">Р”РѕС…РѕРґ</span>
+            <span class="stat-cap">Доход</span>
             <span class="stat-val" id="statIncome">0</span>
           </div>
           <div class="stat-card expense">
-            <span class="stat-cap">Р Р°СЃС…РѕРґ</span>
+            <span class="stat-cap">Расход</span>
             <span class="stat-val" id="statExpense">0</span>
           </div>
         </div>
 
         <div class="panel">
-          <div class="panel-title">РљСѓРґР° СѓС…РѕРґСЏС‚ РґРµРЅСЊРіРё</div>
+          <div class="panel-title">Куда уходят деньги</div>
           <div class="donut-wrap">
             <svg id="donut" viewBox="0 0 200 200" width="180" height="180"></svg>
             <div class="donut-center">
               <span class="donut-total" id="donutTotal">0</span>
-              <span class="donut-cap">Р·Р° РјРµСЃСЏС†</span>
+              <span class="donut-cap">за месяц</span>
             </div>
           </div>
           <div id="donutLegend" class="legend"></div>
@@ -984,109 +984,109 @@ input,textarea,select{font-family:inherit;}
 
         <div class="panel">
           <div class="panel-head">
-            <div class="panel-title">Р‘СЋРґР¶РµС‚С‹ РјРµСЃСЏС†Р°</div>
-            <button class="chip-btn" id="addBudgetBtn">+ Р›РёРјРёС‚</button>
+            <div class="panel-title">Бюджеты месяца</div>
+            <button class="chip-btn" id="addBudgetBtn">+ Лимит</button>
           </div>
           <div id="budgetList" class="budget-list"></div>
         </div>
 
         <div class="panel">
-          <div class="panel-title">РќР° СЃРµР±СЏ vs РЅР° РґСЂСѓРіРёС…</div>
+          <div class="panel-title">На себя vs на других</div>
           <div id="selfOthers" class="self-others"></div>
         </div>
 
         <div class="panel">
-          <div class="panel-title">РџРѕ РґРЅСЏРј</div>
+          <div class="panel-title">По дням</div>
           <svg id="bars" viewBox="0 0 320 140" class="bars"></svg>
         </div>
 
         <div class="panel">
-          <div class="panel-title">РЎС‡РµС‚Р°</div>
+          <div class="panel-title">Счета</div>
           <div id="accountsMini" class="accounts-mini"></div>
         </div>
       </section>
 
-      <!-- ============ Р”РћР›Р“Р ============ -->
+      <!-- ============ ДОЛГИ ============ -->
       <section class="screen hidden" data-screen="debts">
         <div class="hero small">
-          <h1 class="hero-title">Р”РѕР»РіРё</h1>
+          <h1 class="hero-title">Долги</h1>
         </div>
         <div class="debt-summary">
           <div class="debt-sum-card owed-to-me">
-            <span class="stat-cap">РњРЅРµ РґРѕР»Р¶РЅС‹</span>
+            <span class="stat-cap">Мне должны</span>
             <span class="stat-val" id="owedToMe">0</span>
           </div>
           <div class="debt-sum-card i-owe">
-            <span class="stat-cap">РЇ РґРѕР»Р¶РµРЅ</span>
+            <span class="stat-cap">Я должен</span>
             <span class="stat-val" id="iOwe">0</span>
           </div>
         </div>
-        <button class="pill-btn accent full" id="addDebtBtn">+ РќРѕРІС‹Р№ РґРѕР»Рі</button>
+        <button class="pill-btn accent full" id="addDebtBtn">+ Новый долг</button>
         <div id="debtList" class="debt-list"></div>
       </section>
 
-      <!-- ============ РќРђРЎРўР РћР™РљР ============ -->
+      <!-- ============ НАСТРОЙКИ ============ -->
       <section class="screen hidden" data-screen="settings">
-        <div class="hero small"><h1 class="hero-title">РќР°СЃС‚СЂРѕР№РєРё</h1></div>
+        <div class="hero small"><h1 class="hero-title">Настройки</h1></div>
 
         <div class="panel">
-          <div class="panel-title">РўРµРјР° РѕС„РѕСЂРјР»РµРЅРёСЏ</div>
+          <div class="panel-title">Тема оформления</div>
           <div id="themePicker" class="theme-picker"></div>
         </div>
 
         <div class="panel">
-          <div class="panel-title">Р’Р°Р»СЋС‚Р°</div>
+          <div class="panel-title">Валюта</div>
           <div id="currencyPicker" class="currency-picker"></div>
         </div>
 
         <div class="panel">
-          <div class="panel-title">РЎС‡РµС‚Р°</div>
+          <div class="panel-title">Счета</div>
           <div id="accountsEditor" class="accounts-editor"></div>
           <div class="add-inline">
-            <input type="text" id="newAccName" placeholder="РќРѕРІС‹Р№ СЃС‡С‘С‚" />
+            <input type="text" id="newAccName" placeholder="Новый счёт" />
             <button class="mini-btn" id="addAccBtn">+</button>
           </div>
         </div>
 
         <div class="panel">
-          <div class="panel-title">Р›СЋРґРё (РЅР° РєРѕРіРѕ С‚СЂР°С‚С‹)</div>
+          <div class="panel-title">Люди (на кого траты)</div>
           <div id="peopleEditor" class="chips"></div>
           <div class="add-inline">
-            <input type="text" id="newPersonName" placeholder="РРјСЏ" />
+            <input type="text" id="newPersonName" placeholder="Имя" />
             <button class="mini-btn" id="addPersonBtn">+</button>
           </div>
         </div>
 
         <div class="panel">
-          <div class="panel-title">РљР°Рє С‚С‹ РїРѕР»СЊР·СѓРµС€СЊСЃСЏ</div>
+          <div class="panel-title">Как ты пользуешься</div>
           <div id="statsBox" class="accounts-mini"></div>
-          <div class="debt-note">РЎС‡РёС‚Р°СЋС‚СЃСЏ С‚РѕР»СЊРєРѕ РґРµР№СЃС‚РІРёСЏ вЂ” СЃСѓРјРјС‹ Рё Р·Р°РјРµС‚РєРё РЅРёРєСѓРґР° РЅРµ РѕС‚РїСЂР°РІР»СЏСЋС‚СЃСЏ.</div>
+          <div class="debt-note">Считаются только действия — суммы и заметки никуда не отправляются.</div>
         </div>
 
         <div class="panel">
-          <div class="panel-title">РљРѕРїРёСЏ РІ Telegram</div>
-          <div class="debt-note" id="cloudStatus">РџСЂРѕРІРµСЂСЏСЋвЂ¦</div>
-          <button class="pill-btn ghost full" id="cloudSaveBtn"><span data-ic="cloud-up"></span>РЎРѕС…СЂР°РЅРёС‚СЊ РєРѕРїРёСЋ СЃРµР№С‡Р°СЃ</button>
-          <button class="pill-btn ghost full" id="cloudLoadBtn"><span data-ic="cloud-down"></span>Р’РѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ РёР· РєРѕРїРёРё</button>
+          <div class="panel-title">Копия в Telegram</div>
+          <div class="debt-note" id="cloudStatus">Проверяю…</div>
+          <button class="pill-btn ghost full" id="cloudSaveBtn"><span data-ic="cloud-up"></span>Сохранить копию сейчас</button>
+          <button class="pill-btn ghost full" id="cloudLoadBtn"><span data-ic="cloud-down"></span>Восстановить из копии</button>
         </div>
 
         <div class="panel">
-          <div class="panel-title">Р”Р°РЅРЅС‹Рµ</div>
-          <button class="pill-btn ghost full" id="exportBtn"><span data-ic="export"></span>Р­РєСЃРїРѕСЂС‚ РІ С„Р°Р№Р»</button>
-          <button class="pill-btn ghost full" id="importBtn"><span data-ic="import"></span>РРјРїРѕСЂС‚</button>
+          <div class="panel-title">Данные</div>
+          <button class="pill-btn ghost full" id="exportBtn"><span data-ic="export"></span>Экспорт в файл</button>
+          <button class="pill-btn ghost full" id="importBtn"><span data-ic="import"></span>Импорт</button>
           <input type="file" id="importFile" accept="application/json" class="hidden" />
-          <button class="pill-btn danger full" id="resetBtn"><span data-ic="reset"></span>РЎР±СЂРѕСЃРёС‚СЊ РІСЃС‘</button>
+          <button class="pill-btn danger full" id="resetBtn"><span data-ic="reset"></span>Сбросить всё</button>
         </div>
-        <div class="foot-note">FineAI В· v1.1</div>
+        <div class="foot-note">FineAI · v1.1</div>
       </section>
     </main>
 
     <!-- Bottom nav -->
     <nav class="tabbar">
-      <button class="tabbar-btn active" data-nav="add"><span data-ic="nav-add" data-ic-size="22"></span><small>Р’РІРѕРґ</small></button>
-      <button class="tabbar-btn" data-nav="history"><span data-ic="nav-history" data-ic-size="22"></span><small>РСЃС‚РѕСЂРёСЏ</small></button>
-      <button class="tabbar-btn" data-nav="dash"><span data-ic="nav-dash" data-ic-size="22"></span><small>Р”Р°С€Р±РѕСЂРґ</small></button>
-      <button class="tabbar-btn" data-nav="debts"><span data-ic="nav-debts" data-ic-size="22"></span><small>Р”РѕР»РіРё</small></button>
+      <button class="tabbar-btn active" data-nav="add"><span data-ic="nav-add" data-ic-size="22"></span><small>Ввод</small></button>
+      <button class="tabbar-btn" data-nav="history"><span data-ic="nav-history" data-ic-size="22"></span><small>История</small></button>
+      <button class="tabbar-btn" data-nav="dash"><span data-ic="nav-dash" data-ic-size="22"></span><small>Дашборд</small></button>
+      <button class="tabbar-btn" data-nav="debts"><span data-ic="nav-debts" data-ic-size="22"></span><small>Долги</small></button>
     </nav>
   </div>
 
