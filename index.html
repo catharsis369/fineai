@@ -1,0 +1,3696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<!-- СЃРѕРІРїР°РґР°РµС‚ СЃ С„РѕРЅРѕРј СЃС‚СЂР°РЅРёС†С‹; РїСЂРё СЃРјРµРЅРµ С‚РµРјС‹ РѕР±РЅРѕРІР»СЏРµС‚СЃСЏ РёР· app.js -->
+<meta name="theme-color" content="#F4F1FC" />
+<!-- РњР°СЂРєР° FineAI, СѓС‚РѕР»С‰С‘РЅРЅС‹Р№ РІР°СЂРёР°РЅС‚ РґР»СЏ 16px (РёСЃС…РѕРґРЅРёРє: brand/favicon.svg) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236C4DF6'/%3E%3Crect x='29' y='23' width='16' height='54' rx='4' fill='%23FFFFFF'/%3E%3Crect x='29' y='23' width='43' height='16' rx='4' fill='%23FFFFFF'/%3E%3Crect x='29' y='48' width='33' height='16' rx='4' fill='%23C8F135'/%3E%3C/svg%3E" />
+<title>FineAI вЂ” С„РёРЅР°РЅСЃРѕРІС‹Р№ РјРµРЅРµРґР¶РµСЂ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- ?v= РѕР±СЏР·Р°С‚РµР»РµРЅ: Р±РµР· РЅРµРіРѕ РїРѕСЃР»Рµ РѕР±РЅРѕРІР»РµРЅРёСЏ С‡Р°СЃС‚СЊ Р»СЋРґРµР№ РїРѕР»СѓС‡Р°РµС‚ РЅРѕРІС‹Р№ HTML
+     СЃРѕ СЃС‚Р°СЂС‹Рј CSS/JS РёР· РєСЌС€Р°. РџРѕРґРЅРёРјР°С‚СЊ РЅРѕРјРµСЂ РїСЂРё РљРђР–Р”РћР™ РІС‹РєР»Р°РґРєРµ. -->
+<style>
+/* ============================================================
+   FineAI — design system v5-BOLD «спектральный кошелёк»
+   ЭКСПЕРИМЕНТ для честного сравнения с v4.1 (styles.css).
+   Направление motionsites/behance, сделанное всерьёз, не карикатурой:
+   цвет — материал, а не пометка. Градиенты несут поверхности,
+   глубина — слоями и цветными тенями, моторика смелее по амплитуде.
+
+   Что осталось неприкосновенным (это работоспособность, не вкус):
+   - контраст текста >= AA 4.5:1 во всех состояниях;
+   - деньги — самый крупный и заметный элемент каждого экрана;
+   - --chart-1..9 + -soft существуют (app.js берёт их для категорий);
+   - prefers-reduced-motion гасит всё;
+   - анимируются только transform/opacity, ничего бесконечного;
+   - градиенты и тени статичны — рисуются один раз, в циклах не живут;
+   - системный шрифт (TG WebView), работа от 320px, темы через data-theme.
+
+   ВНИМАНИЕ при возможном принятии этой версии: app.js (THEME_BG)
+   хардкодит #F3F0E7/#141216 для Telegram setHeaderColor/
+   setBackgroundColor — под этот CSS их нужно будет заменить на
+   #F4F1FC/#0F0C17, иначе в TG появится рамка чужого цвета.
+   Для сравнения в браузере это ни на что не влияет.
+   ============================================================ */
+:root{
+  /* ---- поверхности и текст ----
+     Фон — не плоскость, а «воздух с аурами»: базовый холодный
+     лавандово-белый + два статичных радиальных света на body. */
+  --bg:        #F4F1FC;
+  --bg-2:      #ECE7F8;   /* подложка: треки, инпут-зоны, transfer-иконка */
+  --card:      #FFFFFF;
+  --paper:     #FFFFFF;   /* legacy */
+  --ink:       #17141F;
+  --ink-soft:  #5F5870;   /* ~5.9:1 на белом, >=4.6:1 на самой светлой ауре */
+  --placeholder:#A79FBE;
+
+  --line:      rgba(23,20,31,.14);
+  --line-soft: rgba(23,20,31,.08);
+
+  /* ---- бренд ----
+     violet остаётся главным, но теперь он звучит в полный голос:
+     градиентные плиты, свечения, залитые блоки.
+     pink/sky/orange/lime-d обязаны существовать — app.js берёт их
+     в палитру «На себя vs на других». */
+  --violet:    #6C4DF6;   /* 5.2:1 с белым текстом */
+  --violet-d:  #4E2BD9;
+  --lime:      #C8F135;
+  --lime-d:    #B4E000;
+  --pink:      #FF6BAA;
+  --sky:       #4DC4FF;
+  --blue:      #2E5FD9;   /* 5.6:1 с белым */
+  --orange:    #FF9F45;   /* только заливки; текстом не проходит AA */
+
+  /* градиенты — материал этой версии. Все статичные. */
+  --grad-accent:  linear-gradient(135deg, #6C4DF6, #4E2BD9);
+  --grad-head:    linear-gradient(150deg, #6C4DF6 0%, #5A38E8 55%, #4526C9 100%);
+  --grad-income:  linear-gradient(150deg, #0C7E55, #085F40);
+  --grad-expense: linear-gradient(150deg, #C82845, #961F3C);
+  --grad-blue:    linear-gradient(150deg, #2E5FD9, #2140A6);
+  --grad-ok:      linear-gradient(90deg, #0A7A52, #14A26C);
+  --grad-warn:    linear-gradient(90deg, #E88A1F, #FFB25C);
+  --grad-danger:  linear-gradient(90deg, #C82845, #E85D7B);
+  /* большой заголовок экрана ввода; оба стопа >=3:1 на фоне —
+     градиентный текст только в крупном кегле */
+  --grad-display: linear-gradient(100deg, #6C4DF6, #D6467F);
+
+  --accent-soft:#6C4DF624;
+  --accent-text:#6C4DF6;
+  --ok-bg:      #DCF3E8;
+  --danger-bg:  #FCE4EA;
+  --warn-bg:    #EDA1002E; /* app.js подставляет в чип ⚠️ */
+
+  /* ---- семантика ---- */
+  --green:     #0A7A52;   /* 5.36:1 на белом */
+  --red:       #CC2B4A;   /* 5.23:1 на белом */
+
+  /* ---- палитра графиков ----
+     Значения v4 (прошли CVD-валидатор) — переоткрывать нет причин,
+     яркости добавляют поверхности вокруг, а не перекраска данных. */
+  --chart-1:#6C4DF6;
+  --chart-2:#EB6834;
+  --chart-3:#2A78D6;
+  --chart-4:#EDA100;
+  --chart-5:#E87BA4;
+  --chart-6:#008300;
+  --chart-7:#3FB6E8;
+  --chart-8:#E34948;
+  --chart-9:#A3B520;
+  /* подложки плотнее, чем в минимализме: 17% вместо 13% */
+  --chart-1-soft:#6C4DF62B;
+  --chart-2-soft:#EB68342B;
+  --chart-3-soft:#2A78D62B;
+  --chart-4-soft:#EDA1002B;
+  --chart-5-soft:#E87BA42B;
+  --chart-6-soft:#0083002B;
+  --chart-7-soft:#3FB6E82B;
+  --chart-8-soft:#E349482B;
+  --chart-9-soft:#A3B5202B;
+
+  /* ---- структура: крупнее радиусы, мягче формы ---- */
+  --bw:      1px;
+  --bw-card: 1px;
+  --r-xs: 10px; --r-sm: 14px; --r-md: 18px; --r-lg: 24px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
+
+  /* тени — цветные и слоистые: карточки парят, а не лежат */
+  --shadow-sm:   0 2px 8px rgba(52,32,120,.07);
+  --shadow:      0 14px 36px rgba(52,32,120,.14), 0 2px 8px rgba(23,20,31,.05);
+  --shadow-glow: 0 10px 28px rgba(108,77,246,.35);
+  --shadow-modal:0 -16px 56px rgba(35,18,90,.30);
+  --backdrop:    rgba(24,14,52,.55);
+
+  /* тип операции в превью. Токены читает только этот CSS,
+     но имена обязаны существовать. Здесь это ЦВЕТ ПЛИТЫ:
+     превью — насыщенный градиентный блок с белым текстом
+     (все базы >=5.2:1 с белым). Расход — бренд-фиолетовый,
+     как в v4: красная плита на каждый ввод — это сирена, не ввод. */
+  --pv-expense: #6C4DF6;
+  --pv-income:  #0C7E55;
+  --pv-transfer:#2E5FD9;
+
+  /* ---- типографика: дисплей громче, чем в минимализме ---- */
+  --fs-xs:11px; --fs-sm:13px; --fs-base:15px; --fs-lg:17px;
+  --fs-xl:20px; --fs-2xl:24px; --fs-3xl:30px; --fs-hero:34px;
+  --fs-display:46px;
+  --ls-tight:-0.02em;
+  --ls-caps:.07em;
+
+  /* ---- движение: смелее по амплитуде, те же законы ----
+     Только transform/opacity, ничего бесконечного, вход не дольше
+     ~450мс. Пружина заметнее, чем в v4.1 — появления «доседают». */
+  --ease-out:    cubic-bezier(.22,1,.36,1);
+  --ease-spring: cubic-bezier(.32,1.4,.58,1);
+  --t-tap:   150ms;
+  --t-fade:  200ms;
+  --t-enter: 380ms;
+  --t-draw:  480ms;
+
+  --sheen: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0));
+
+  --safe-top:  env(safe-area-inset-top, 0px);
+  --safe-bot:  env(safe-area-inset-bottom, 0px);
+
+  /* legacy */
+  --on-light:      #17141F;
+  --on-light-soft: #5F5870;
+  --toast-bg:      #17141F;
+  --toast-fg:      #FFFFFF;
+  --track:         #E7E1F5;
+}
+
+/* ---------- Тёмная тема: здесь эта эстетика дома ----------
+   Глубокий фиолетово-чёрный космос, ауры плотнее, карточки —
+   тёмные слэбы со светом сверху, акценты светятся цветной тенью. */
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:        #0F0C17;
+  --bg-2:      #262038;
+  --card:      #1B1626;
+  --ink:       #F2EEFA;
+  --ink-soft:  #A9A1C0;  /* ~7:1 на карточке */
+  --placeholder:#6E6684;
+
+  --line:      rgba(242,238,250,.14);
+  --line-soft: rgba(242,238,250,.08);
+
+  --grad-head:    linear-gradient(150deg, #5A3BE4 0%, #3E23B8 55%, #2B1786 100%);
+  --grad-display: linear-gradient(100deg, #B7A6FF, #FF8FC0);
+
+  --accent-soft:#6C4DF645;
+  --accent-text:#B7A6FF;
+  --ok-bg:      #16382B;
+  --danger-bg:  #401F2A;
+  --warn-bg:    #C8850042;
+
+  --green:     #3ECF93;   /* 8.3:1 на карточке */
+  --red:       #FF7B7B;   /* 6.5:1 на карточке */
+  --blue:      #6E96F5;
+
+  /* графики: шаги v4 под тёмную поверхность, валидированные */
+  --chart-2:#E05A25;
+  --chart-4:#C88500;
+  --chart-5:#DE5F92;
+  --chart-7:#189FD6;
+  --chart-8:#C93A31;
+
+  --chart-1-soft:#6C4DF652;
+  --chart-2-soft:#E05A2552;
+  --chart-3-soft:#2A78D652;
+  --chart-4-soft:#C8850052;
+  --chart-5-soft:#DE5F9252;
+  --chart-6-soft:#00830052;
+  --chart-7-soft:#189FD652;
+  --chart-8-soft:#C93A3152;
+  --chart-9-soft:#8FA00F52;
+
+  --shadow-sm:   0 2px 8px rgba(0,0,0,.35);
+  --shadow:      0 16px 44px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.03);
+  --shadow-glow: 0 10px 32px rgba(108,77,246,.5);
+  --shadow-modal:0 -18px 60px rgba(0,0,0,.65);
+  --backdrop:    rgba(5,3,12,.68);
+
+  /* свет сверху на слэбах — второй признак слоя после тени */
+  --sheen: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 55%);
+
+  --toast-bg:    #F2EEFA;
+  --toast-fg:    #17141F;
+  --track:       #2C2540;
+}
+
+/* ============================================================
+   База
+   ============================================================ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* ауры: два статичных радиальных света у верха документа.
+     Рисуются один раз, скроллятся вместе со страницей — не fixed
+     (background-attachment:fixed дёргается в Android WebView). */
+  background:
+    radial-gradient(90% 42% at 85% -6%, rgba(148,112,255,.22), transparent 62%),
+    radial-gradient(70% 38% at -8% 22%, rgba(255,140,185,.15), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-size:var(--fs-base);
+  font-weight:400;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
+  transition:background .25s ease, color .25s ease;
+}
+[data-theme="dark"] body{
+  background:
+    radial-gradient(90% 42% at 82% -6%, rgba(108,77,246,.30), transparent 62%),
+    radial-gradient(70% 38% at -8% 24%, rgba(214,70,127,.14), transparent 60%),
+    var(--bg);
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea,select{font-family:inherit;}
+.hidden{display:none !important;}
+::selection{background:rgba(108,77,246,.3);}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-radius:4px;}
+[data-theme="dark"] :focus-visible{outline-color:var(--accent-text);}
+
+/* ---------- Иконки (Lucide, currentColor) ---------- */
+.ic-svg{
+  display:inline-block;vertical-align:-0.18em;flex:none;
+  stroke:currentColor;fill:none;
+}
+.chip .ic-svg,.opt .ic-svg,.legend-name .ic-svg,.budget-name .ic-svg,
+.debt-who .ic-svg,.so-top .ic-svg,.people-tag .ic-svg,.seg-btn .ic-svg,
+.pill-btn .ic-svg,.aer-name .ic-svg{ margin-right:6px; }
+.tx-emoji,.ci,.acc-ic,.qi,.aer-ic,.theme-ic{
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.tx-emoji .ic-svg,.ci .ic-svg,.acc-ic .ic-svg,.qi .ic-svg,
+.aer-ic .ic-svg,.theme-ic .ic-svg{ vertical-align:0; margin:0; }
+.head-btn,.ghost-btn,.mini-btn{ display:inline-flex;align-items:center;justify-content:center; }
+.tabbar-btn span{ display:inline-flex; }
+
+.stat-val,.tx-amt,.donut-total,.legend-val,.legend-pct,.budget-nums,.budget-sub,
+.acc-bal,.debt-amt,.preview-amount,.brand-sub,.so-top,.month-switch span,
+.day-summary{
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- Итог дня над списком ----------
+   Появился, чтобы каждая запись сразу двигала видимую цифру: иначе ввод
+   ощущается как «записал — и ничего не произошло». */
+.day-summary{
+  display:flex;align-items:baseline;gap:var(--sp-2);flex-wrap:wrap;
+  margin:0 0 var(--sp-3);padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-md);background:var(--card);
+  border:1px solid var(--line);box-shadow:var(--shadow-sm);
+}
+.day-summary .ds-cap{
+  font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;
+  letter-spacing:var(--ls-caps);color:var(--ink-soft);
+}
+.day-summary .ds-val{ font-size:var(--fs-lg);font-weight:800;letter-spacing:var(--ls-tight); }
+.day-summary .ds-val.exp{ color:var(--red); }
+.day-summary .ds-val.inc{ color:var(--green); }
+.day-summary .ds-sep{ color:var(--ink-soft);opacity:.6; }
+.day-summary .ds-count{ margin-left:auto;font-size:var(--fs-sm);color:var(--ink-soft); }
+
+#app{
+  max-width:520px;margin:0 auto;min-height:100vh;
+  display:flex;flex-direction:column;
+  padding-top:var(--safe-top);
+}
+
+/* ---------- Header: фиолетовый слэб ----------
+   Первый большой цветной блок. Решает и sticky-проблему поверх
+   градиентного фона: шапка непрозрачна и сама несёт бренд.
+   Баланс — белым 800, самая крупная цифра шапки. */
+.app-head{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:var(--sp-3) var(--sp-4) 14px;
+  background:var(--grad-head);
+  color:#fff;
+  border-bottom:none;
+  box-shadow:0 8px 24px rgba(62,35,184,.28);
+  border-bottom-left-radius:20px;border-bottom-right-radius:20px;
+}
+.app-head :focus-visible{outline-color:#fff;}
+.brand{display:flex;align-items:center;gap:var(--sp-3);min-width:0;}
+/* марка тоже фиолетовая — на фиолетовой шапке ей нужен ободок-гало */
+.brand-mark{width:38px;height:38px;flex:none;display:block;border-radius:11px;
+  box-shadow:0 0 0 2px rgba(255,255,255,.55), 0 4px 12px rgba(0,0,0,.22);}
+.brand-txt{display:flex;flex-direction:column;line-height:1;min-width:0;}
+.brand-name{font-weight:700;font-size:10px;text-transform:uppercase;
+  letter-spacing:var(--ls-caps);color:#F4F0FF;}
+.brand-sub{font-size:clamp(18px, 5.4vw, 22px);color:#fff;margin-top:4px;font-weight:800;
+  letter-spacing:var(--ls-tight);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.head-actions{display:flex;gap:var(--sp-2);flex:none;}
+.head-btn{font-size:var(--fs-lg);width:38px;height:38px;border-radius:var(--r-sm);
+  border:1px solid rgba(255,255,255,.30);background:rgba(255,255,255,.16);color:#fff;}
+.head-btn:active{transform:scale(.92);}
+
+/* ---------- Screens ----------
+   Сам контейнер экрана лишь проявляется; движение отдано детям —
+   заголовку, плитам и панелям, входящим каскадом. */
+#screens{flex:1;padding:var(--sp-5) var(--sp-4) 132px;}
+.screen{animation:fadeIn var(--t-enter) ease both;}
+
+.hero{margin:var(--sp-2) var(--sp-1) var(--sp-5);}
+.hero.small{margin-bottom:var(--sp-4);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--sp-2);}
+.hero-title{
+  font-size:var(--fs-2xl);font-weight:800;letter-spacing:var(--ls-tight);
+  margin:0;line-height:1.12;color:var(--ink);
+  animation:rise var(--t-enter) var(--ease-out) both;
+}
+.hero:not(.small){margin-top:var(--sp-4);}
+.hero:not(.small) .hero-title{font-size:clamp(30px, 9vw, 40px);}
+/* градиентный дисплей — только крупный кегль (оба стопа >=3:1 на фоне);
+   без поддержки clip заголовок остаётся чернильным */
+@supports (-webkit-background-clip:text){
+  .hero:not(.small) .hero-title{
+    background:var(--grad-display);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+}
+.hero-sub{color:var(--ink-soft);font-size:var(--fs-sm);margin:var(--sp-2) 0 0;font-weight:400;line-height:1.5;max-width:38ch;
+  animation:rise var(--t-enter) var(--ease-out) 60ms both;}
+.hero-sub b{font-weight:600;color:var(--ink);}
+
+.section-label{
+  display:block;font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;
+  letter-spacing:var(--ls-caps);color:var(--ink-soft);
+  margin:var(--sp-6) var(--sp-1) var(--sp-3);
+}
+
+/* ---------- Input card: белая плита с градиентной рамкой ----------
+   Рамка — двухслойный background (padding-box + border-box),
+   рисуется один раз, в циклах не участвует. */
+.input-card{
+  margin:0 var(--sp-1);
+  border:2px solid transparent;border-radius:26px;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(135deg, #6C4DF6, #D6467F 70%, #FF9F45) border-box;
+  padding:var(--sp-5) var(--sp-4) var(--sp-4);
+  box-shadow:var(--shadow);
+  animation:riseSettle 420ms var(--ease-spring) 80ms both;
+}
+[data-theme="dark"] .input-card{
+  background:
+    linear-gradient(#221C33, #1B1626) padding-box,
+    linear-gradient(135deg, #7C5CFF, #E05C93 70%, #E88A1F) border-box;
+}
+.nl-input{
+  width:100%;border:none;outline:none;resize:none;background:transparent;
+  font-size:var(--fs-xl);font-weight:600;color:var(--ink);line-height:1.35;
+}
+.nl-input::placeholder{color:var(--placeholder);font-weight:400;}
+.input-row{display:flex;gap:var(--sp-3);margin-top:var(--sp-3);align-items:center;}
+.input-row .pill-btn{padding:14px var(--sp-5);font-size:var(--fs-base);font-weight:700;}
+.ghost-btn{width:46px;height:46px;border-radius:var(--r-sm);border:1px solid var(--line);
+  background:var(--bg-2);font-size:var(--fs-lg);flex:none;}
+.ghost-btn:active{transform:scale(.92);}
+
+/* ---------- Buttons: акцент светится ---------- */
+.pill-btn{
+  border:1px solid var(--line);border-radius:999px;padding:var(--sp-3) var(--sp-5);
+  font-weight:600;font-size:var(--fs-base);flex:1;background:var(--card);
+}
+.pill-btn:active{transform:scale(.96);}
+.pill-btn.accent{background:var(--grad-accent);color:#fff;border-color:transparent;font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), var(--shadow-glow);}
+.pill-btn.ghost{background:var(--card);color:var(--ink);}
+.pill-btn.danger{background:transparent;color:var(--red);border-color:var(--red);}
+.pill-btn.full{width:100%;flex:none;margin-top:var(--sp-3);}
+.mini-btn{width:46px;height:46px;border-radius:var(--r-sm);flex:none;
+  background:var(--grad-accent);color:#fff;font-size:var(--fs-xl);font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), var(--shadow-glow);}
+.mini-btn:active{transform:scale(.92);}
+/* app.js в редакторе счетов перекрашивает mini-btn инлайном в var(--bg-2) —
+   белый текст там ослеп бы; на светлой подложке кнопка говорит чернилами */
+.acc-edit-row .mini-btn{color:var(--ink);box-shadow:none;}
+
+/* ---------- Preview card: градиентная плита ----------
+   Самый громкий момент яркой версии. Тип операции = цвет плиты
+   (is-expense — бренд-фиолетовый, как в v4: не пугаем красным
+   на каждый ввод), сумма — белым 46px, чипы — белые пилюли
+   вторым слоем. Все базы держат >=5.2:1 с белым текстом. */
+.preview-card{
+  margin-top:var(--sp-4);
+  background:var(--sheen), linear-gradient(150deg, var(--pv-expense), #4A28D6);
+  color:#fff;
+  border:none;border-radius:26px;
+  padding:var(--sp-5);
+  box-shadow:0 18px 44px rgba(74,40,214,.38);
+  animation:riseSettle 440ms var(--ease-spring) both;
+  /* локальная пара для чипа ⚠️ из app.js: на цветной плите глобальный
+     полупрозрачный янтарь нечитаем — здесь он становится плотным светлым */
+  --warn-bg:#FFE7C2;
+}
+.preview-card.is-expense{background:var(--sheen), linear-gradient(150deg, var(--pv-expense), #4A28D6);
+  box-shadow:0 18px 44px rgba(74,40,214,.38);}
+.preview-card.is-income{background:var(--sheen), linear-gradient(150deg, var(--pv-income), #085F40);
+  box-shadow:0 18px 44px rgba(8,95,64,.38);}
+.preview-card.is-transfer{background:var(--sheen), linear-gradient(150deg, var(--pv-transfer), #2140A6);
+  box-shadow:0 18px 44px rgba(33,64,166,.38);}
+.preview-head{display:flex;justify-content:space-between;align-items:center;}
+.preview-type{font-weight:700;font-size:var(--fs-xs);text-transform:uppercase;
+  letter-spacing:var(--ls-caps);color:rgba(255,255,255,.92);}
+.flip-btn{color:#fff;font-weight:700;font-size:var(--fs-sm);text-decoration:underline;
+  text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.5);}
+.preview-amount{font-size:clamp(40px, 12vw, 50px);font-weight:800;letter-spacing:var(--ls-tight);
+  line-height:1;margin:var(--sp-3) 0 var(--sp-4);color:#fff;}
+.preview-card .chips{margin-bottom:var(--sp-2);}
+/* чипы на плите — белые пилюли: слой поверх слоя, AA гарантирован */
+.preview-card .chip{background:#fff;color:#17141F;box-shadow:0 2px 6px rgba(0,0,0,.18);}
+.preview-card .chip .chip-lbl{color:#5F5870;}
+.preview-card .chip.pers,.preview-card .chip.person-tag{background:#EFEAFF;}
+.preview-card .note-field span{color:rgba(255,255,255,.92);}
+.preview-card .note-field input{background:#fff;color:#17141F;border-color:transparent;}
+.preview-card .note-field input::placeholder{color:#8C86A0;}
+.preview-card .pill-btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);}
+/* главный CTA на цветной плите — белая кнопка, сильнее любого акцента */
+.preview-card .pill-btn.accent{background:#fff;color:#17141F;box-shadow:0 4px 14px rgba(0,0,0,.22);}
+
+.chips{display:flex;flex-wrap:wrap;gap:var(--sp-2);}
+.chip{
+  background:var(--bg-2);color:var(--ink);border-radius:999px;
+  padding:8px var(--sp-3);font-weight:600;font-size:var(--fs-sm);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.chip .chip-lbl{font-size:10px;color:var(--ink-soft);font-weight:600;
+  text-transform:uppercase;letter-spacing:var(--ls-caps);}
+.chip.editable{cursor:pointer;}
+.chip.editable:active{transform:scale(.95);}
+.chip.pers{background:var(--accent-soft);}
+.chip.person-tag{background:var(--accent-soft);}
+
+.note-field{display:flex;flex-direction:column;gap:6px;margin:var(--sp-4) 0;}
+.note-field span{font-size:var(--fs-xs);font-weight:600;color:var(--ink-soft);
+  text-transform:uppercase;letter-spacing:var(--ls-caps);}
+.note-field input{border:1px solid var(--line);border-radius:var(--r-sm);padding:12px var(--sp-3);
+  font-size:var(--fs-base);font-weight:500;background:var(--card);color:var(--ink);}
+.note-field input::placeholder{color:var(--placeholder);}
+.preview-actions{display:flex;gap:var(--sp-3);margin-top:var(--sp-2);}
+
+/* ---------- Quick grid ---------- */
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);}
+.quick-tile{
+  background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r-md);
+  padding:var(--sp-3) var(--sp-1);display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);
+  font-weight:500;font-size:var(--fs-xs);text-align:center;line-height:1.2;
+  color:var(--ink);box-shadow:var(--shadow-sm);
+}
+.quick-tile:active{transform:scale(.94);background:var(--bg-2);}
+.quick-tile .qi{font-size:var(--fs-2xl);}
+
+/* ---------- Transaction list: леджер в слэбах ----------
+   Строки остаются строками (суммы одним столбцом читаются, как в
+   выписке), но каждая дата-группа — парящая карточка: слоистость
+   вместо сплошного полотна. */
+.tx-list{display:flex;flex-direction:column;gap:0;}
+.tx-date-group{margin-top:var(--sp-4);
+  background:var(--sheen), var(--card);border-radius:var(--r-lg);
+  padding:var(--sp-3) var(--sp-4) var(--sp-1);
+  box-shadow:var(--shadow-sm);border:1px solid var(--line-soft);}
+.tx-date-label{font-size:var(--fs-xs);font-weight:700;color:var(--ink-soft);
+  margin:var(--sp-1) 0 var(--sp-1);
+  text-transform:uppercase;letter-spacing:var(--ls-caps);}
+.tx-item{
+  display:flex;align-items:center;gap:var(--sp-3);
+  background:transparent;border:none;border-bottom:1px solid var(--line-soft);
+  border-radius:0;padding:var(--sp-3) 0;
+}
+.tx-item:last-child{border-bottom:none;}
+.tx-item:active{background:var(--bg-2);transform:scale(.99);}
+.tx-item.is-new{animation:rowIn 320ms var(--ease-out) both;}
+.tx-emoji{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;
+  font-size:var(--fs-lg);}
+.tx-main{flex:1;min-width:0;}
+.tx-cat{font-weight:600;font-size:var(--fs-base);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-meta{font-size:var(--fs-sm);color:var(--ink-soft);font-weight:400;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-amt{font-weight:800;font-size:var(--fs-base);white-space:nowrap;letter-spacing:var(--ls-tight);}
+.tx-amt.exp{color:var(--red);}
+.tx-amt.inc{color:var(--green);}
+.tx-list.compact .tx-emoji{width:38px;height:38px;font-size:var(--fs-base);}
+.tx-list.compact .tx-amt{font-size:var(--fs-lg);}
+
+.empty{text-align:center;color:var(--ink-soft);font-weight:500;padding:var(--sp-6) var(--sp-4);
+  font-size:var(--fs-sm);line-height:1.55;background:var(--accent-soft);border-radius:var(--r-lg);}
+
+/* ---------- Tabs: активная — градиентная пилюля ---------- */
+.tabs{display:flex;gap:var(--sp-1);margin-bottom:var(--sp-4);background:rgba(108,77,246,.10);
+  border-radius:999px;padding:4px;}
+[data-theme="dark"] .tabs{background:rgba(108,77,246,.18);}
+.tab{flex:1;padding:var(--sp-2) var(--sp-3);border-radius:999px;
+  font-weight:600;font-size:var(--fs-sm);color:var(--ink-soft);}
+.tab.active{background:var(--grad-accent);color:#fff;box-shadow:var(--shadow-glow);font-weight:700;}
+
+.search-row{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-4);}
+.search-input{flex:1;border:1px solid var(--line-soft);border-radius:var(--r-sm);padding:var(--sp-3) var(--sp-4);
+  font-size:var(--fs-base);font-weight:500;background:var(--card);color:var(--ink);min-width:0;
+  box-shadow:var(--shadow-sm);}
+.search-input::placeholder{color:var(--placeholder);}
+.filter-select{border:1px solid var(--line-soft);border-radius:var(--r-sm);padding:0 var(--sp-3);
+  font-size:var(--fs-sm);font-weight:600;background:var(--card);color:var(--ink);box-shadow:var(--shadow-sm);}
+
+/* ---------- Category glossary ---------- */
+.cat-glossary{display:flex;flex-direction:column;gap:var(--sp-5);}
+.cat-group-title{font-size:var(--fs-lg);font-weight:700;margin:0 var(--sp-1) var(--sp-2);letter-spacing:var(--ls-tight);}
+.cat-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);}
+.cat-tile{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r-md);
+  padding:var(--sp-3) var(--sp-2);display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-weight:500;font-size:var(--fs-xs);text-align:center;line-height:1.2;box-shadow:var(--shadow-sm);}
+.cat-tile .ci{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
+  font-size:var(--fs-lg);}
+
+/* ---------- Dashboard ---------- */
+.month-switch{display:flex;align-items:center;gap:var(--sp-2);background:var(--card);
+  border:1px solid var(--line-soft);border-radius:999px;padding:var(--sp-1) var(--sp-2);
+  box-shadow:var(--shadow-sm);}
+.month-switch button{font-size:var(--fs-lg);font-weight:700;width:28px;height:28px;border-radius:999px;color:var(--ink-soft);}
+.month-switch span{font-weight:600;font-size:var(--fs-sm);min-width:104px;text-align:center;}
+
+/* Суммы-герои на цветных плитах: доход — зелёный блок, расход —
+   красный, цифры белым 800. Белое на этих базах >=5.2:1 —
+   яркость не платит читаемостью. Входят пружиной, второй чуть позже. */
+.stat-duo{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);margin-bottom:var(--sp-4);}
+.stat-card{border:none;border-radius:var(--r-lg);
+  padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;
+  animation:popIn 400ms var(--ease-spring) both;}
+.stat-card.income{background:var(--sheen), var(--grad-income);
+  box-shadow:0 12px 30px rgba(8,95,64,.30);}
+.stat-card.expense{background:var(--sheen), var(--grad-expense);
+  box-shadow:0 12px 30px rgba(150,31,60,.30);animation-delay:70ms;}
+.stat-cap{font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;
+  letter-spacing:var(--ls-caps);color:var(--ink-soft);}
+.stat-card.income .stat-cap,.stat-card.expense .stat-cap{color:rgba(255,255,255,.92);}
+.stat-val{font-size:clamp(24px, 7vw, 32px);font-weight:800;letter-spacing:var(--ls-tight);line-height:1;}
+.stat-card.income .stat-val,.stat-card.expense .stat-val{color:#fff;}
+
+/* панели — парящие слэбы, входят каскадом сверху вниз */
+.panel{background:var(--sheen), var(--card);border:1px solid var(--line-soft);border-radius:var(--r-lg);
+  padding:var(--sp-5);margin-bottom:var(--sp-4);box-shadow:var(--shadow);
+  animation:rise var(--t-enter) var(--ease-out) both;}
+.panel:nth-of-type(3){animation-delay:50ms;}
+.panel:nth-of-type(4){animation-delay:100ms;}
+.panel:nth-of-type(5){animation-delay:150ms;}
+.panel:nth-of-type(6){animation-delay:200ms;}
+.panel:nth-of-type(7){animation-delay:250ms;}
+.panel:nth-of-type(n+8){animation-delay:300ms;}
+.panel-title{font-weight:800;font-size:var(--fs-lg);letter-spacing:var(--ls-tight);margin-bottom:var(--sp-4);}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-4);}
+.panel-head .panel-title{margin-bottom:0;}
+.chip-btn{background:var(--grad-accent);color:#fff;
+  border-radius:999px;padding:8px var(--sp-3);font-weight:700;font-size:var(--fs-sm);
+  box-shadow:var(--shadow-glow);}
+.chip-btn:active{transform:scale(.94);}
+
+/* ---------- Бюджеты: полосы толще, заливки градиентные ---------- */
+.budget-list{display:flex;flex-direction:column;gap:var(--sp-4);}
+.budget-row{cursor:pointer;}
+.budget-top{display:flex;justify-content:space-between;align-items:center;
+  font-weight:600;font-size:var(--fs-sm);margin-bottom:6px;gap:var(--sp-2);}
+.budget-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.budget-nums{color:var(--ink-soft);font-size:var(--fs-sm);white-space:nowrap;font-weight:500;}
+.budget-bar{height:12px;border-radius:999px;overflow:hidden;background:var(--track);}
+.budget-fill{height:100%;border-radius:999px;}
+.budget-fill.ok{background:var(--grad-ok);}
+.budget-fill.warn{background:var(--grad-warn);}
+.budget-fill.over{background:var(--grad-danger);}
+.budget-sub{font-size:var(--fs-sm);font-weight:400;color:var(--ink-soft);margin-top:var(--sp-1);}
+.budget-sub.over{color:var(--red);font-weight:700;}
+
+.donut-wrap{position:relative;display:grid;place-items:center;margin-bottom:var(--sp-4);}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;}
+.donut-total{font-size:clamp(24px, 7vw, 30px);font-weight:800;letter-spacing:var(--ls-tight);}
+.donut-cap{font-size:var(--fs-xs);color:var(--ink-soft);font-weight:600;text-transform:uppercase;letter-spacing:var(--ls-caps);}
+.legend{display:flex;flex-direction:column;gap:var(--sp-2);}
+.legend-item{display:flex;align-items:center;gap:var(--sp-3);font-weight:500;font-size:var(--fs-sm);}
+.legend-dot{width:12px;height:12px;border-radius:4px;flex:none;}
+.legend-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.legend-val{font-weight:700;}
+.legend-pct{color:var(--ink-soft);font-size:var(--fs-sm);min-width:38px;text-align:right;}
+
+.self-others{display:flex;flex-direction:column;gap:var(--sp-3);}
+.so-row{}
+.so-top{display:flex;justify-content:space-between;font-weight:600;font-size:var(--fs-sm);margin-bottom:6px;}
+.so-bar{height:12px;border-radius:999px;overflow:hidden;background:var(--track);}
+.so-fill{height:100%;border-radius:999px;}
+
+.bars{width:100%;height:auto;}
+.bars text{fill:var(--ink-soft);}
+
+.accounts-mini{display:flex;flex-direction:column;gap:0;}
+.acc-row{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) 0;
+  border-bottom:1px solid var(--line-soft);}
+.acc-row:last-child{border-bottom:none;}
+.acc-ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;
+  font-size:var(--fs-lg);background:var(--bg-2);}
+.acc-name{flex:1;font-weight:600;font-size:var(--fs-base);}
+.acc-bal{font-weight:800;font-size:var(--fs-base);letter-spacing:var(--ls-tight);}
+.acc-bal.neg{color:var(--red);}
+
+/* ---------- Debts: сводка — те же цветные плиты, что на дашборде ---------- */
+.debt-summary{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);margin-bottom:var(--sp-4);}
+.debt-sum-card{border:none;border-radius:var(--r-lg);
+  padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;
+  animation:popIn 400ms var(--ease-spring) both;}
+.debt-sum-card.owed-to-me{background:var(--sheen), var(--grad-income);
+  box-shadow:0 12px 30px rgba(8,95,64,.30);}
+.debt-sum-card.i-owe{background:var(--sheen), var(--grad-expense);
+  box-shadow:0 12px 30px rgba(150,31,60,.30);animation-delay:70ms;}
+.debt-sum-card .stat-cap{color:rgba(255,255,255,.92);}
+.debt-sum-card.owed-to-me .stat-val,.debt-sum-card.i-owe .stat-val{color:#fff;}
+.debt-list{display:flex;flex-direction:column;gap:var(--sp-3);margin-top:var(--sp-4);}
+.debt-card{background:var(--sheen), var(--card);border:1px solid var(--line-soft);border-radius:var(--r-lg);
+  padding:var(--sp-4);box-shadow:var(--shadow);}
+.debt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-3);}
+.debt-who{font-weight:700;font-size:var(--fs-lg);}
+.debt-dir{font-size:10px;font-weight:700;padding:5px 10px;border-radius:999px;
+  text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;color:#fff;}
+.debt-dir.tome{background:var(--grad-income);}
+.debt-dir.iowe{background:var(--grad-expense);}
+.debt-amt{font-size:var(--fs-3xl);font-weight:800;letter-spacing:var(--ls-tight);margin:var(--sp-3) 0 var(--sp-1);}
+.debt-progress{height:8px;border-radius:999px;overflow:hidden;
+  background:var(--track);margin:var(--sp-2) 0;}
+.debt-progress-fill{height:100%;border-radius:999px;background:var(--grad-ok);}
+.debt-note{color:var(--ink-soft);font-size:var(--fs-sm);font-weight:400;margin-bottom:var(--sp-2);line-height:1.5;}
+.debt-actions{display:flex;gap:var(--sp-2);}
+.debt-actions .pill-btn{padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm);}
+
+/* ---------- Settings ---------- */
+.currency-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);}
+.cur-opt{border:2px solid transparent;border-radius:var(--r-md);padding:var(--sp-3) var(--sp-1);text-align:center;
+  font-weight:600;background:var(--bg-2);cursor:pointer;}
+.cur-opt.active{background:var(--accent-soft);border-color:var(--violet);}
+[data-theme="dark"] .cur-opt.active{border-color:var(--accent-text);}
+.cur-opt .cur-sym{font-size:var(--fs-xl);font-weight:800;display:block;}
+.cur-opt .cur-code{font-size:var(--fs-xs);color:var(--ink-soft);}
+
+.accounts-editor{display:flex;flex-direction:column;gap:0;margin-bottom:var(--sp-3);}
+.acc-edit-row{display:flex;align-items:center;gap:var(--sp-3);
+  border-bottom:1px solid var(--line-soft);padding:var(--sp-2) var(--sp-1);}
+.acc-edit-row .aer-ic{font-size:var(--fs-lg);}
+.acc-edit-row .aer-name{flex:1;font-weight:600;}
+.acc-edit-row .aer-del{color:var(--red);font-weight:700;font-size:var(--fs-lg);width:28px;text-align:center;cursor:pointer;}
+.add-inline{display:flex;gap:var(--sp-2);}
+.add-inline input{flex:1;border:1px solid var(--line);border-radius:var(--r-sm);padding:12px var(--sp-3);
+  font-weight:500;background:var(--card);color:var(--ink);min-width:0;}
+.add-inline input::placeholder{color:var(--placeholder);}
+
+.people-tag{background:var(--bg-2);color:var(--ink);border-radius:999px;
+  padding:8px var(--sp-3);font-weight:600;font-size:var(--fs-sm);display:inline-flex;gap:var(--sp-2);align-items:center;}
+.people-tag .pt-del{color:var(--red);font-weight:700;cursor:pointer;}
+
+.foot-note{text-align:center;color:var(--ink-soft);font-size:var(--fs-xs);font-weight:400;margin:var(--sp-6) 0;}
+
+/* ---------- Tabbar: плавающий док ----------
+   Отрывается от края и парит над контентом — главный «слой» яркой
+   версии. Активная вкладка — градиентная пилюля с белыми иконкой
+   и подписью (5.2:1). Входит снизу один раз при загрузке. */
+.tabbar{
+  position:fixed;bottom:calc(10px + var(--safe-bot));left:50%;transform:translateX(-50%);
+  width:calc(100% - 24px);max-width:496px;
+  display:flex;justify-content:space-around;gap:2px;
+  background:var(--sheen), var(--card);border:1px solid var(--line-soft);
+  border-radius:26px;
+  padding:8px;z-index:30;
+  box-shadow:var(--shadow);
+  animation:dockIn 480ms var(--ease-spring) 120ms both;
+}
+[data-theme="dark"] .tabbar{background:var(--sheen), #221B36;}
+.tabbar-btn{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;
+  padding:7px var(--sp-2);color:var(--ink-soft);font-weight:600;border-radius:18px;}
+.tabbar-btn span{font-size:var(--fs-xl);}
+.tabbar-btn small{font-size:10px;letter-spacing:.02em;}
+.tabbar-btn.active{color:#fff;background:var(--grad-accent);box-shadow:var(--shadow-glow);}
+.tabbar-btn.active span{animation:tabPop 300ms var(--ease-spring);}
+
+/* ---------- Modal ---------- */
+.modal-host{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;}
+.modal-backdrop{position:absolute;inset:0;background:var(--backdrop);
+  animation:fadeIn var(--t-fade) ease both;}
+.modal{position:relative;background:var(--sheen), var(--card);width:100%;max-width:520px;
+  border-top-left-radius:28px;border-top-right-radius:28px;
+  padding:var(--sp-6) var(--sp-4) calc(var(--sp-5) + var(--safe-bot));
+  box-shadow:var(--shadow-modal);animation:slideUp var(--t-enter) var(--ease-out) both;
+  max-height:88vh;overflow-y:auto;}
+[data-theme="dark"] .modal{background:var(--sheen), #201A30;}
+.modal::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  width:40px;height:4px;border-radius:2px;background:var(--line);}
+.modal-host.is-closing .modal{animation:slideDown 200ms cubic-bezier(.4,0,1,1) both;}
+.modal-host.is-closing .modal-backdrop{animation:fadeOut 180ms ease both;}
+.modal h3{font-size:var(--fs-xl);font-weight:800;letter-spacing:var(--ls-tight);margin:0 0 var(--sp-4);}
+.modal-field{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--sp-4);}
+.modal-field label{font-size:var(--fs-xs);font-weight:600;color:var(--ink-soft);
+  text-transform:uppercase;letter-spacing:var(--ls-caps);}
+.modal-field input,.modal-field select{border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:var(--sp-3) var(--sp-4);font-size:var(--fs-base);font-weight:500;background:var(--card);color:var(--ink);}
+.modal-field input::placeholder{color:var(--placeholder);}
+.opt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--sp-2);}
+.opt-grid .opt{border:2px solid transparent;border-radius:var(--r-sm);padding:11px;font-weight:600;
+  text-align:center;background:var(--bg-2);font-size:var(--fs-sm);cursor:pointer;}
+.opt-grid .opt.active{background:var(--accent-soft);border-color:var(--violet);}
+[data-theme="dark"] .opt-grid .opt.active{border-color:var(--accent-text);}
+.seg{display:flex;gap:var(--sp-2);}
+.seg .seg-btn{flex:1;border:2px solid transparent;border-radius:var(--r-sm);padding:var(--sp-3);
+  font-weight:600;background:var(--bg-2);}
+/* активный сегмент — залитый блок с белым текстом, в духе стат-плит */
+.seg .seg-btn.active.exp{background:var(--grad-expense);color:#fff;font-weight:700;
+  box-shadow:0 6px 16px rgba(150,31,60,.3);}
+.seg .seg-btn.active.inc{background:var(--grad-income);color:#fff;font-weight:700;
+  box-shadow:0 6px 16px rgba(8,95,64,.3);}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);
+  background:var(--toast-bg);color:var(--toast-fg);font-weight:600;padding:var(--sp-3) var(--sp-5);
+  border-radius:999px;z-index:60;box-shadow:var(--shadow);animation:toastIn 260ms var(--ease-spring) both;
+  max-width:90%;text-align:center;font-size:var(--fs-sm);}
+.toast.is-hiding{animation:toastOut 180ms ease both;}
+
+/* ---------- Переключатель темы ---------- */
+.theme-picker{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);}
+.theme-opt{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;
+  padding:var(--sp-4) var(--sp-2);border:2px solid transparent;border-radius:var(--r-md);background:var(--bg-2);
+  font-weight:600;font-size:var(--fs-sm);}
+.theme-opt .theme-ic{font-size:var(--fs-2xl);}
+.theme-opt.active{background:var(--accent-soft);border-color:var(--violet);}
+[data-theme="dark"] .theme-opt.active{border-color:var(--accent-text);}
+
+/* ============================================================
+   Движение — «смелая, но подотчётная»
+   Амплитуда выше, чем в v4.1: пружина заметнее, каскады длиннее,
+   плиты «доседают». Законы те же:
+   1. Только transform и opacity — WebView на дешёвых Android.
+   2. Ничего бесконечного: каждая анимация играет один раз.
+   3. Стартовые состояния живут ТОЛЬКО в keyframes + fill both —
+      при prefers-reduced-motion контент появляется готовым.
+   4. Градиенты и тени статичны, в анимации не участвуют.
+   ============================================================ */
+
+/* ---- словарь кейфреймов ---- */
+@keyframes rise      {from{opacity:0;transform:translateY(16px);}}
+@keyframes riseSettle{from{opacity:0;transform:translateY(20px) scale(.95);}}
+@keyframes popIn     {from{opacity:0;transform:translateY(14px) scale(.92);}}
+@keyframes rowIn     {from{opacity:0;transform:translateY(-8px);}}
+@keyframes fadeIn    {from{opacity:0;}}
+@keyframes fadeOut   {to{opacity:0;}}
+@keyframes growX     {from{transform:scaleX(0);}}
+@keyframes growY     {from{transform:scaleY(0);}}
+@keyframes sweep     {from{opacity:0;transform:rotate(-22deg) scale(.94);}}
+@keyframes tabPop    {0%{transform:scale(.8);}55%{transform:scale(1.18);}100%{transform:none;}}
+@keyframes slideUp   {from{transform:translateY(100%);}}
+@keyframes slideDown {to{transform:translateY(100%);}}
+@keyframes toastIn   {from{opacity:0;transform:translate(-50%,14px) scale(.95);}}
+@keyframes toastOut  {to{opacity:0;transform:translate(-50%,8px);}}
+@keyframes dockIn    {from{opacity:0;transform:translate(-50%,64px);}}
+
+/* ---- единый пресс-отклик: глубже, чем в минимализме ---- */
+.pill-btn,.head-btn,.ghost-btn,.mini-btn,.chip.editable,.chip-btn,.quick-tile,
+.tab,.tabbar-btn,.flip-btn,.month-switch button,.tx-item,.budget-row,
+.opt-grid .opt,.seg .seg-btn,.cur-opt,.theme-opt,.cat-tile,
+.acc-edit-row .aer-del,.people-tag .pt-del{
+  transition:transform var(--t-tap) var(--ease-out),
+             opacity   var(--t-tap) var(--ease-out),
+             color     var(--t-fade) ease;
+}
+.pill-btn:active,.head-btn:active,.ghost-btn:active,.mini-btn:active,
+.chip.editable:active,.chip-btn:active,.quick-tile:active,
+.tab:active,.tabbar-btn:active,.flip-btn:active,.month-switch button:active,
+.tx-item:active,.budget-row:active,
+.opt-grid .opt:active,.seg .seg-btn:active,.cur-opt:active,.theme-opt:active,
+.cat-tile:active,.acc-edit-row .aer-del:active,.people-tag .pt-del:active{
+  transition-duration:40ms,40ms,40ms;
+}
+.tab:active,.opt-grid .opt:active,.seg .seg-btn:active,
+.cur-opt:active,.theme-opt:active,.cat-tile:active{transform:scale(.95);}
+.tabbar-btn:active{transform:scale(.9);}
+.month-switch button:active{transform:scale(.82);}
+.budget-row:active{transform:scale(.99);}
+.flip-btn:active,.acc-edit-row .aer-del:active,.people-tag .pt-del:active{opacity:.55;}
+
+/* ---- отрисовка данных ----
+   Дашборд пересобирается через innerHTML при входе и смене месяца —
+   всё перезапускается само, без JS. */
+#donut{transform-origin:50% 50%;animation:sweep 440ms var(--ease-out) both;}
+#donut circle{animation:fadeIn 260ms ease-out both;}
+#donut circle:nth-of-type(2){animation-delay:45ms;}
+#donut circle:nth-of-type(3){animation-delay:90ms;}
+#donut circle:nth-of-type(4){animation-delay:135ms;}
+#donut circle:nth-of-type(5){animation-delay:180ms;}
+#donut circle:nth-of-type(6){animation-delay:225ms;}
+#donut circle:nth-of-type(7){animation-delay:270ms;}
+#donut circle:nth-of-type(n+8){animation-delay:310ms;}
+.legend-item{animation:fadeIn 260ms ease-out 160ms both;}
+
+.bars rect{transform-box:fill-box;transform-origin:50% 100%;
+  animation:growY var(--t-draw) var(--ease-out) both;
+  animation-delay:calc(var(--i, 0) * 12ms);}
+.bars text{animation:fadeIn 260ms ease-out 220ms both;}
+
+.budget-fill,.so-fill,.debt-progress-fill{
+  transform-origin:0 50%;
+  animation:growX var(--t-draw) var(--ease-out) both;
+}
+
+/* ---- доступность: движение выключается целиком ---- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation:none !important;
+    transition:none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-head">
+      <div class="brand">
+        <!-- РњР°СЂРєР°: brand/logo-mark.svg, РёРЅР»Р°Р№РЅРѕРј С‡С‚РѕР±С‹ РЅРµ С‚СЏРЅСѓС‚СЊ Р»РёС€РЅРёР№ Р·Р°РїСЂРѕСЃ -->
+        <svg class="brand-mark" viewBox="0 0 100 100" role="img" aria-label="FineAI">
+          <rect width="100" height="100" rx="26" fill="#6C4DF6"/>
+          <rect x="31" y="26" width="13" height="48" rx="3.5" fill="#FFFFFF"/>
+          <rect x="31" y="26" width="39" height="13" rx="3.5" fill="#FFFFFF"/>
+          <rect x="31" y="45" width="30" height="13" rx="3.5" fill="#C8F135"/>
+        </svg>
+        <div class="brand-txt">
+          <span class="brand-name">FineAI</span>
+          <span class="brand-sub" id="brandBalance">вЂ” СЃСѓРј</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="head-btn" id="themeBtn" aria-label="РўРµРјР°"></button>
+        <button class="head-btn" id="settingsBtn" aria-label="РќР°СЃС‚СЂРѕР№РєРё" data-ic="settings"></button>
+      </div>
+    </header>
+
+    <!-- Screens container -->
+    <main id="screens">
+      <!-- ============ Р’Р’РћР” ============ -->
+      <section class="screen" data-screen="add">
+        <div class="hero">
+          <h1 class="hero-title">Р§С‚Рѕ РїРѕ РґРµРЅСЊРіР°Рј?</h1>
+          <p class="hero-sub">РќР°РїРёС€Рё РєР°Рє РґСѓРјР°РµС€СЊ вЂ” <b>В«100Рє Р·Р° С‚Р°РєСЃРёВ»</b>, <b>В«РїРѕР»СѓС‡РёР» Р·Рї 5 РјР»РЅВ»</b>, <b>В«СЃРЅСЏР» 500Рє СЃ РєР°СЂС‚С‹В»</b></p>
+        </div>
+
+        <div class="input-card">
+          <textarea id="nlInput" class="nl-input" rows="2"
+            placeholder="РќР°РїСЂРёРјРµСЂ: 250Рє РїСЂРѕРґСѓРєС‚С‹ СЃ РєР°СЂС‚С‹"></textarea>
+          <div class="input-row">
+            <button class="ghost-btn" id="micBtn" aria-label="Р“РѕР»РѕСЃРѕРІРѕР№ РІРІРѕРґ вЂ” СЃРєРѕСЂРѕ" data-ic="mic"></button>
+            <button class="pill-btn accent" id="parseBtn">Р Р°Р·РѕР±СЂР°С‚СЊ<span data-ic="arrow-right" data-ic-size="16"></span></button>
+          </div>
+        </div>
+
+        <!-- Parse preview -->
+        <div class="preview-card hidden" id="previewCard">
+          <div class="preview-head">
+            <span class="preview-type" id="pvType">Р Р°СЃС…РѕРґ</span>
+            <button class="flip-btn" id="flipType">в‡„ СЃРјРµРЅРёС‚СЊ</button>
+          </div>
+          <div class="preview-amount" id="pvAmount">0</div>
+
+          <div class="chips" id="pvChips"></div>
+
+          <label class="note-field">
+            <span>РљРѕРјРјРµРЅС‚Р°СЂРёР№</span>
+            <input type="text" id="pvNote" placeholder="РЅРµРѕР±СЏР·Р°С‚РµР»СЊРЅРѕ" />
+          </label>
+
+          <div class="preview-actions">
+            <button class="pill-btn ghost" id="cancelParse">РћС‚РјРµРЅР°</button>
+            <button class="pill-btn accent" id="saveTx">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
+          </div>
+        </div>
+
+        <!-- РС‚РѕРі РґРЅСЏ: РєР°Р¶РґР°СЏ Р·Р°РїРёСЃСЊ СЃСЂР°Р·Сѓ РґРІРёРіР°РµС‚ РІРёРґРёРјСѓСЋ С†РёС„СЂСѓ -->
+        <div class="day-summary hidden" id="daySummary"></div>
+
+        <div class="recent-block">
+          <div class="section-label">РџРѕСЃР»РµРґРЅРµРµ</div>
+          <div id="recentList" class="tx-list compact"></div>
+        </div>
+      </section>
+
+      <!-- ============ РРЎРўРћР РРЇ ============ -->
+      <section class="screen hidden" data-screen="history">
+        <div class="hero small">
+          <h1 class="hero-title">РСЃС‚РѕСЂРёСЏ</h1>
+        </div>
+        <div class="tabs" id="historyTabs">
+          <button class="tab active" data-htab="tx">РћРїРµСЂР°С†РёРё</button>
+          <button class="tab" data-htab="cat">РљР°С‚РµРіРѕСЂРёРё</button>
+        </div>
+
+        <div data-hview="tx">
+          <div class="search-row">
+            <input type="text" id="txSearch" class="search-input" placeholder="РџРѕРёСЃРє РїРѕ РѕРїРµСЂР°С†РёСЏРј" />
+            <select id="txFilter" class="filter-select">
+              <option value="all">Р’СЃРµ</option>
+              <option value="expense">Р Р°СЃС…РѕРґС‹</option>
+              <option value="income">Р”РѕС…РѕРґС‹</option>
+            </select>
+          </div>
+          <div id="fullTxList" class="tx-list"></div>
+        </div>
+
+        <div data-hview="cat" class="hidden">
+          <div class="section-label">Р“Р»РѕСЃСЃР°СЂРёР№ РєР°С‚РµРіРѕСЂРёР№</div>
+          <div id="catGlossary" class="cat-glossary"></div>
+        </div>
+      </section>
+
+      <!-- ============ Р”РђРЁР‘РћР Р” ============ -->
+      <section class="screen hidden" data-screen="dash">
+        <div class="hero small">
+          <h1 class="hero-title">Р”Р°С€Р±РѕСЂРґ</h1>
+          <div class="month-switch">
+            <button id="prevMonth">вЂ№</button>
+            <span id="monthLabel">вЂ”</span>
+            <button id="nextMonth">вЂє</button>
+          </div>
+        </div>
+
+        <div class="stat-duo">
+          <div class="stat-card income">
+            <span class="stat-cap">Р”РѕС…РѕРґ</span>
+            <span class="stat-val" id="statIncome">0</span>
+          </div>
+          <div class="stat-card expense">
+            <span class="stat-cap">Р Р°СЃС…РѕРґ</span>
+            <span class="stat-val" id="statExpense">0</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">РљСѓРґР° СѓС…РѕРґСЏС‚ РґРµРЅСЊРіРё</div>
+          <div class="donut-wrap">
+            <svg id="donut" viewBox="0 0 200 200" width="180" height="180"></svg>
+            <div class="donut-center">
+              <span class="donut-total" id="donutTotal">0</span>
+              <span class="donut-cap">Р·Р° РјРµСЃСЏС†</span>
+            </div>
+          </div>
+          <div id="donutLegend" class="legend"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Р‘СЋРґР¶РµС‚С‹ РјРµСЃСЏС†Р°</div>
+            <button class="chip-btn" id="addBudgetBtn">+ Р›РёРјРёС‚</button>
+          </div>
+          <div id="budgetList" class="budget-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">РќР° СЃРµР±СЏ vs РЅР° РґСЂСѓРіРёС…</div>
+          <div id="selfOthers" class="self-others"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">РџРѕ РґРЅСЏРј</div>
+          <svg id="bars" viewBox="0 0 320 140" class="bars"></svg>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">РЎС‡РµС‚Р°</div>
+          <div id="accountsMini" class="accounts-mini"></div>
+        </div>
+      </section>
+
+      <!-- ============ Р”РћР›Р“Р ============ -->
+      <section class="screen hidden" data-screen="debts">
+        <div class="hero small">
+          <h1 class="hero-title">Р”РѕР»РіРё</h1>
+        </div>
+        <div class="debt-summary">
+          <div class="debt-sum-card owed-to-me">
+            <span class="stat-cap">РњРЅРµ РґРѕР»Р¶РЅС‹</span>
+            <span class="stat-val" id="owedToMe">0</span>
+          </div>
+          <div class="debt-sum-card i-owe">
+            <span class="stat-cap">РЇ РґРѕР»Р¶РµРЅ</span>
+            <span class="stat-val" id="iOwe">0</span>
+          </div>
+        </div>
+        <button class="pill-btn accent full" id="addDebtBtn">+ РќРѕРІС‹Р№ РґРѕР»Рі</button>
+        <div id="debtList" class="debt-list"></div>
+      </section>
+
+      <!-- ============ РќРђРЎРўР РћР™РљР ============ -->
+      <section class="screen hidden" data-screen="settings">
+        <div class="hero small"><h1 class="hero-title">РќР°СЃС‚СЂРѕР№РєРё</h1></div>
+
+        <div class="panel">
+          <div class="panel-title">РўРµРјР° РѕС„РѕСЂРјР»РµРЅРёСЏ</div>
+          <div id="themePicker" class="theme-picker"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Р’Р°Р»СЋС‚Р°</div>
+          <div id="currencyPicker" class="currency-picker"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">РЎС‡РµС‚Р°</div>
+          <div id="accountsEditor" class="accounts-editor"></div>
+          <div class="add-inline">
+            <input type="text" id="newAccName" placeholder="РќРѕРІС‹Р№ СЃС‡С‘С‚" />
+            <button class="mini-btn" id="addAccBtn">+</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Р›СЋРґРё (РЅР° РєРѕРіРѕ С‚СЂР°С‚С‹)</div>
+          <div id="peopleEditor" class="chips"></div>
+          <div class="add-inline">
+            <input type="text" id="newPersonName" placeholder="РРјСЏ" />
+            <button class="mini-btn" id="addPersonBtn">+</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">РљР°Рє С‚С‹ РїРѕР»СЊР·СѓРµС€СЊСЃСЏ</div>
+          <div id="statsBox" class="accounts-mini"></div>
+          <div class="debt-note">РЎС‡РёС‚Р°СЋС‚СЃСЏ С‚РѕР»СЊРєРѕ РґРµР№СЃС‚РІРёСЏ вЂ” СЃСѓРјРјС‹ Рё Р·Р°РјРµС‚РєРё РЅРёРєСѓРґР° РЅРµ РѕС‚РїСЂР°РІР»СЏСЋС‚СЃСЏ.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">РљРѕРїРёСЏ РІ Telegram</div>
+          <div class="debt-note" id="cloudStatus">РџСЂРѕРІРµСЂСЏСЋвЂ¦</div>
+          <button class="pill-btn ghost full" id="cloudSaveBtn"><span data-ic="cloud-up"></span>РЎРѕС…СЂР°РЅРёС‚СЊ РєРѕРїРёСЋ СЃРµР№С‡Р°СЃ</button>
+          <button class="pill-btn ghost full" id="cloudLoadBtn"><span data-ic="cloud-down"></span>Р’РѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ РёР· РєРѕРїРёРё</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Р”Р°РЅРЅС‹Рµ</div>
+          <button class="pill-btn ghost full" id="exportBtn"><span data-ic="export"></span>Р­РєСЃРїРѕСЂС‚ РІ С„Р°Р№Р»</button>
+          <button class="pill-btn ghost full" id="importBtn"><span data-ic="import"></span>РРјРїРѕСЂС‚</button>
+          <input type="file" id="importFile" accept="application/json" class="hidden" />
+          <button class="pill-btn danger full" id="resetBtn"><span data-ic="reset"></span>РЎР±СЂРѕСЃРёС‚СЊ РІСЃС‘</button>
+        </div>
+        <div class="foot-note">FineAI В· v1.1</div>
+      </section>
+    </main>
+
+    <!-- Bottom nav -->
+    <nav class="tabbar">
+      <button class="tabbar-btn active" data-nav="add"><span data-ic="nav-add" data-ic-size="22"></span><small>Р’РІРѕРґ</small></button>
+      <button class="tabbar-btn" data-nav="history"><span data-ic="nav-history" data-ic-size="22"></span><small>РСЃС‚РѕСЂРёСЏ</small></button>
+      <button class="tabbar-btn" data-nav="dash"><span data-ic="nav-dash" data-ic-size="22"></span><small>Р”Р°С€Р±РѕСЂРґ</small></button>
+      <button class="tabbar-btn" data-nav="debts"><span data-ic="nav-debts" data-ic-size="22"></span><small>Р”РѕР»РіРё</small></button>
+    </nav>
+  </div>
+
+  <!-- Modal host -->
+  <div id="modalHost" class="modal-host hidden">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal" id="modalBody"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+/* ============================================================
+   FineAI — иконки
+   Набор Lucide (MIT), встроен прямо в файл: ни интернета, ни сборщика.
+   Раньше интерфейс был на эмодзи — они по-разному выглядят на Android и iOS,
+   не красятся под тему и выдают самодельность.
+
+   Файл создан скриптом, вручную не править: чтобы добавить иконку, впиши её
+   имя в генератор и перегенерируй.
+   ============================================================ */
+const ICONS = {
+  'nav-add': '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+  'nav-history': '<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
+  'nav-dash': '<path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>',
+  'nav-debts': '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+  'theme-dark': '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+  'theme-light': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  'settings': '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  'mic': '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+  'search': '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  'export': '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  'import': '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+  'reset': '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  'cloud-up': '<path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/>',
+  'cloud-down': '<path d="M12 13v8l-4-4"/><path d="m12 21 4-4"/><path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/>',
+  'warning': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  'transfer': '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+  'note': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  'clock': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  'link': '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  'star': '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+  'close': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  'calendar': '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  'check': '<path d="M20 6 9 17l-5-5"/>',
+  'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  'self': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  'others': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+  'empty': '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  'acc-card': '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+  'acc-cash': '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  'acc-bank': '<path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>',
+  'acc-wallet': '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  'acc-coins': '<path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/>',
+  'acc-piggy': '<path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/>',
+  'acc-phone': '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  'acc-gem': '<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',
+  'groceries': '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  'cafe': '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+  'delivery': '<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
+  'taxi': '<path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/>',
+  'transport': '<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+  'fuel': '<path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5"/><path d="M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16"/><path d="M2 21h13"/><path d="M3 9h11"/>',
+  'car': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>',
+  'home': '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  'utilities': '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  'household': '<path d="M3 3h.01"/><path d="M7 5h.01"/><path d="M11 7h.01"/><path d="M3 7h.01"/><path d="M7 9h.01"/><path d="M3 11h.01"/><rect width="4" height="4" x="15" y="5"/><path d="m19 9 2 2v10c0 .6-.4 1-1 1h-6c-.6 0-1-.4-1-1V11l2-2"/><path d="m13 14 8-2"/><path d="m13 19 8-2"/>',
+  'clothes': '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  'tech': '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+  'shopping': '<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>',
+  'fun': '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+  'games': '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+  'sub': '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  'connect': '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  'health': '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+  'sport': '<path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/>',
+  'beauty': '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+  'edu': '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>',
+  'travel': '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  'gifts': '<path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/>',
+  'pets': '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+  'bar': '<path d="M17 11h1a3 3 0 0 1 0 6h-1"/><path d="M9 12v6"/><path d="M13 12v6"/><path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z"/><path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/>',
+  'smoke': '<path d="M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14"/><path d="M18 8c0-2.5-2-2.5-2-5"/><path d="M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M22 8c0-2.5-2-2.5-2-5"/><path d="M7 12v4"/>',
+  'fees': '<path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>',
+  'debtout': '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  'other': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  'salary': '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  'freelance': '<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/>',
+  'business': '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+  'cashback': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  'invest': '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+  'giftin': '<path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/>',
+  'debtin': '<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',
+  'otherin': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+};
+
+/* Возвращает готовый SVG. Цвет наследуется от текста (currentColor),
+   поэтому иконка сама подстраивается под тему и под цвет родителя. */
+function icon(name, size){
+  const d = ICONS[name];
+  if (!d) return '';
+  const s = size || 20;
+  return '<svg class="ic-svg" width="' + s + '" height="' + s + '" viewBox="0 0 24 24"' +
+         ' fill="none" stroke="currentColor" stroke-width="2"' +
+         ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+}
+
+</script>
+  <script>
+/* ============================================================
+   FineAI — категории и ключевые слова
+   Каждая категория: id, name, emoji, color, keywords[], group
+   ============================================================ */
+/* Цвета категорий — ссылки на палитру графиков из styles.css (--chart-1..9).
+   Раньше здесь лежали 29 разных hex-ов Material: кольцевая диаграмма пестрила,
+   соседние сектора сливались, и тема не переключалась. Теперь 9 цветов,
+   проверенных на различимость (в т.ч. при дальтонизме), а тёмная тема
+   подменяет их сама.
+
+   Родственные категории делят цвет намеренно — «Еда» и «Кафе» рядом в кольце
+   читаются как одна группа трат, и это честнее, чем два случайных оттенка. */
+const chart = n => `var(--chart-${n})`;
+const COLORS = {
+  // еда и всё вокруг неё — оранжевый
+  food:chart(2), cafe:chart(2), groceries:chart(9), delivery:chart(4),
+  // транспорт — синий
+  transport:chart(3), taxi:chart(4), car:chart(3), fuel:chart(7),
+  // дом — фиолетовый (бренд)
+  home:chart(1), utilities:chart(1),
+  // покупки и внешний вид — розовый
+  shopping:chart(5), clothes:chart(5), beauty:chart(5),
+  // техника и связь — небесный
+  tech:chart(7), connect:chart(7),
+  // развлечения — красный
+  fun:chart(8), games:chart(8), bar:chart(8),
+  // подписки — фиолетовый
+  sub:chart(1),
+  // здоровье и спорт — зелёный
+  health:chart(6), sport:chart(6),
+  // остальное
+  edu:chart(3), travel:chart(7), gifts:chart(5), pets:chart(4),
+  household:chart(9), smoke:chart(2), fees:chart(8),
+  debtout:chart(2),
+  other:chart(3),
+  // доходы
+  salary:chart(6), freelance:chart(6), business:chart(6), cashback:chart(9),
+  invest:chart(3), giftin:chart(5), debtin:chart(9), otherin:chart(3)
+};
+
+// ВАЖНО про keywords: парсер матчит ключи ≤4 символов только как отдельное
+// слово (иначе «зал» ловил «залог», «под» — «подписку»). Поэтому короткие
+// стемы («книг», «жиль») не работают — для них перечисляем словоформы ≥5
+// символов, они матчатся по подстроке как раньше.
+const EXPENSE_CATEGORIES = [
+  // --- Еда ---
+  {id:'groceries', name:'Продукты', emoji:'🛒', color:COLORS.groceries, group:'Еда и напитки',
+   keywords:['продукт','магазин','супермаркет','корзинка','makro','korzinka','havas','пятероч','ашан','лента','магнит','бакал','овощи','фрукты','мясо','мяса','молоко','хлеб','хлеба','яйца','вода','воду','воды','напитки']},
+  {id:'cafe', name:'Кафе и рестораны', emoji:'☕', color:COLORS.cafe, group:'Еда и напитки',
+   keywords:['кафе','ресторан','кофе','кофейн','starbucks','обед','обеда','ужин','ужина','завтрак','ланч','бизнес-ланч','поесть','покушал','пиццери','суши','бургер','шаурма','плов','столов','чайхана','фастфуд','kfc','макдак','mcdonald','burger']},
+  {id:'delivery', name:'Доставка еды', emoji:'🛵', color:COLORS.delivery, group:'Еда и напитки',
+   keywords:['доставка','яндекс еда','yandex eda','wolt','glovo','express24','uzum tezkor','заказал еду','деливери']},
+
+  // --- Транспорт ---
+  {id:'taxi', name:'Такси', emoji:'🚕', color:COLORS.taxi, group:'Транспорт',
+   keywords:['такси','taxi','яндекс такси','uber','bolt','убер','мойтакси','my taxi','довезли','поехал на такси','вызвал']},
+  {id:'transport', name:'Транспорт', emoji:'🚌', color:COLORS.transport, group:'Транспорт',
+   keywords:['метро','автобус','маршрутка','трамвай','проезд','транспорт','электричк','поезд','билет на автобус','atto','карта проезда']},
+  {id:'fuel', name:'Бензин / АЗС', emoji:'⛽', color:COLORS.fuel, group:'Авто',
+   keywords:['бензин','заправ','азс','топливо','газ на авто','метан','пропан','дизель','solярка','заправился']},
+  {id:'car', name:'Авто', emoji:'🚗', color:COLORS.car, group:'Авто',
+   // 'сто' (автосервис) убран: как отдельное слово это чаще числительное
+   // («сто тысяч»), а как подстрока ловил «стол», «стоматолог», «стоимость».
+   // СТО покрывается ключами 'автосервис', 'ремонт машины', 'шиномонтаж'.
+   keywords:['авто','машина','ремонт машины','запчаст','шиномонтаж','мойка','парковк','штраф','гаи','страховк','осаго','каско','масло замен','автосервис']},
+
+  // --- Жильё ---
+  {id:'home', name:'Жильё / аренда', emoji:'🏠', color:COLORS.home, group:'Жильё',
+   keywords:['аренда','квартир','квартплата','жильё','жилье','снял кв','ипотек','риелтор','залог за квартиру']},
+  {id:'utilities', name:'Коммуналка', emoji:'💡', color:COLORS.utilities, group:'Жильё',
+   keywords:['коммунал','свет','электричество','вода счет','газ счет','отопление','жкх','квитанц','мусор','вывоз']},
+  {id:'household', name:'Дом и быт', emoji:'🧹', color:COLORS.household, group:'Жильё',
+   keywords:['бытов','моющ','порошок','средства','посуда','мебель','ikea','икеа','ремонт дома','инструмент','лампочк','хозтовары','салфетки','туалетная бумага']},
+
+  // --- Покупки ---
+  {id:'clothes', name:'Одежда и обувь', emoji:'👕', color:COLORS.clothes, group:'Покупки',
+   keywords:['одежд','обувь','кроссов','кеды','футболк','джинс','куртк','платье','штаны','zara','hm','uniqlo','nike','adidas','носки','бельё','шмотки','гардероб']},
+  {id:'tech', name:'Электроника', emoji:'💻', color:COLORS.tech, group:'Покупки',
+   keywords:['электроник','телефон','айфон','iphone','наушник','airpods','ноутбук','ноут','компьютер','пк','видеокарт','зарядк','кабель','гаджет','техника','samsung','xiaomi','планшет','мышк','клавиатур','монитор']},
+  {id:'shopping', name:'Покупки', emoji:'🛍️', color:COLORS.shopping, group:'Покупки',
+   // 'купил' здесь не ключ, а фолбэк в parser.js: как ключ он давал ничью
+   // с конкретными категориями («купил стики») и перетягивал их в Покупки
+   keywords:['покупк','маркетплейс','uzum','ozon','wildberries','вб','озон','озоне','aliexpress','али','заказ с']},
+
+  // --- Развлечения ---
+  {id:'fun', name:'Развлечения', emoji:'🎉', color:COLORS.fun, group:'Развлечения',
+   keywords:['развлеч','кино','киношк','концерт','театр','клуб','вечеринк','боулинг','бильярд','квест','парк','аттракцион','музей','выставк','каток','погуляли','тусовк']},
+  {id:'games', name:'Игры', emoji:'🎮', color:COLORS.games, group:'Развлечения',
+   keywords:['игра','игры','игру','игре','steam','стим','playstation','ps plus','xbox','донат','battle pass','баттлпас','эпик','epic games','кс','дота','доту','genshin','скины']},
+
+  // --- Подписки и связь ---
+  {id:'sub', name:'Подписки', emoji:'🔔', color:COLORS.sub, group:'Связь и подписки',
+   keywords:['подписк','netflix','нетфликс','spotify','спотифай','youtube premium','ютуб премиум','apple music','icloud','chatgpt','notion','кинопоиск','ivi','okko','yandex plus','яндекс плюс','patreon','onlyfans','подписка на']},
+  {id:'connect', name:'Связь / интернет', emoji:'📱', color:COLORS.connect, group:'Связь и подписки',
+   keywords:['связь','мобил','пополнил телефон','баланс телефона','интернет','вайфай','wifi','ucell','beeline','билайн','мтс','мобайл','uzmobile','роутер','тариф','симка','симку','симки','номер']},
+
+  // --- Здоровье и уход ---
+  {id:'health', name:'Здоровье', emoji:'💊', color:COLORS.health, group:'Здоровье и уход',
+   keywords:['аптек','лекарств','таблетк','врач','клиник','больниц','анализ','стоматолог','зуб','зубы','зубной','узи','доктор','поликлин','витамин','мазь','приём у']},
+  {id:'sport', name:'Спорт', emoji:'🏋️', color:COLORS.sport, group:'Здоровье и уход',
+   keywords:['спорт','зал','зале','спортзал','фитнес','абонемент','тренаж','бассейн','йога','кроссфит','бег','протеин','спортпит','тренер']},
+  {id:'beauty', name:'Красота и уход', emoji:'💇', color:COLORS.beauty, group:'Здоровье и уход',
+   keywords:['барбер','парикмахер','стрижк','маникюр','педикюр','салон','косметик','крем','уход','брови','ресниц','спа','массаж','эпиляц']},
+
+  // --- Прочее ---
+  {id:'edu', name:'Образование', emoji:'📚', color:COLORS.edu, group:'Прочее',
+   keywords:['курс','курсы','обучение','учеба','учёба','учебник','книга','книги','книгу','книжк','вебинар','репетитор','английск','школа','универ','лекци','skillbox','coursera','udemy']},
+  {id:'travel', name:'Путешествия', emoji:'✈️', color:COLORS.travel, group:'Прочее',
+   keywords:['путешеств','отпуск','отель','гостиниц','airbnb','авиабилет','самолет','виза','тур','поездка','booking','экскурс','поехали в']},
+  {id:'gifts', name:'Подарки', emoji:'🎁', color:COLORS.gifts, group:'Прочее',
+   keywords:['подарок','подарил','цветы','букет','день рождения','др','поздрав','сюрприз']},
+  {id:'pets', name:'Питомцы', emoji:'🐾', color:COLORS.pets, group:'Прочее',
+   keywords:['корм','ветеринар','питомец','кот','кота','коту','собак','кошка','кошку','кошке','наполнитель','зоомагазин','лоток']},
+  {id:'bar', name:'Бары / алкоголь', emoji:'🍺', color:COLORS.bar, group:'Прочее',
+   keywords:['бар','баре','пиво','пива','алког','вино','виски','водка','водку','коктейл','паб','налили','бухло','винишко']},
+  {id:'smoke', name:'Сигареты / вейп', emoji:'💨', color:COLORS.smoke, group:'Прочее',
+   // 'под' (вейп-под) заменён на pod/поды: как подстрока ловил «подписку»,
+   // «подарок», «подработку», а как слово совпадает с предлогом «под»
+   keywords:['сигарет','вейп','жижа','жижу','айкос','iqos','pod','поды','стик','стики','табак','кальян']},
+  {id:'fees', name:'Комиссии / банк', emoji:'💳', color:COLORS.fees, group:'Прочее',
+   keywords:['комисс','банк','банковск','перевод комиссия','обслуживание карты','штраф банк','процент']},
+  {id:'debtout', name:'Отдал долг', emoji:'💸', color:COLORS.debtout, group:'Прочее',
+   // Расходная пара к debtin: погашение СВОЕГО долга. Без неё возврат долга
+   // падал в 'fees' и раздувал «Комиссии / банк» в донате и бюджетах.
+   keywords:['отдал долг','отдала долг','вернул долг','вернула долг','погасил долг','погасила долг','закрыл долг','закрыла долг','возврат долга']},
+  {id:'other', name:'Прочее', emoji:'❓', color:COLORS.other, group:'Прочее',
+   keywords:[]},
+];
+
+const INCOME_CATEGORIES = [
+  {id:'salary', name:'Зарплата', emoji:'💰', color:COLORS.salary, group:'Доходы',
+   keywords:['зарплат','зп','аванс','получку','оклад','зарплату','премия','выплат']},
+  {id:'freelance', name:'Фриланс / подработка', emoji:'💻', color:COLORS.freelance, group:'Доходы',
+   keywords:['фриланс','подработ','заказ выполнил','халтур','проект оплатили','гонорар','заплатили за работу']},
+  {id:'business', name:'Бизнес', emoji:'📈', color:COLORS.business, group:'Доходы',
+   keywords:['бизнес','выручк','продажа','прибыль','с продажи','клиент оплатил']},
+  {id:'cashback', name:'Кэшбэк / возврат', emoji:'♻️', color:COLORS.cashback, group:'Доходы',
+   keywords:['кэшбэк','кешбек','cashback','возврат','вернули деньги','рефанд','refund','бонус']},
+  {id:'invest', name:'Инвестиции', emoji:'📊', color:COLORS.invest, group:'Доходы',
+   keywords:['дивиденд','инвест','акции','акций','вклад проценты','депозит','крипт','profit','профит']},
+  {id:'giftin', name:'Подарок', emoji:'🎁', color:COLORS.giftin, group:'Доходы',
+   keywords:['подарили деньги','дали денег','презент деньгами']},
+  {id:'debtin', name:'Возврат долга', emoji:'🤝', color:COLORS.debtin, group:'Доходы',
+   // Только смысл «мне вернули». «отдал/погасил долг» — расход, живёт в debtout.
+   keywords:['вернули долг','долг вернули','вернули мне','мне вернули','вернул мне долг','мне вернул долг','мне отдал долг']},
+  {id:'otherin', name:'Прочий доход', emoji:'❓', color:COLORS.otherin, group:'Доходы',
+   keywords:[]},
+];
+
+// Быстрые плитки на экране ввода
+const QUICK_TILES = [
+  {catId:'cafe',  label:'Кафе',     emoji:'☕'},
+  {catId:'taxi',  label:'Такси',    emoji:'🚕'},
+  {catId:'groceries', label:'Продукты', emoji:'🛒'},
+  {catId:'fuel',  label:'Бензин',   emoji:'⛽'},
+  {catId:'delivery', label:'Доставка', emoji:'🛵'},
+  {catId:'sub',   label:'Подписки', emoji:'🔔'},
+  {catId:'fun',   label:'Досуг',    emoji:'🎉'},
+  {catId:'shopping', label:'Покупки', emoji:'🛍️'},
+];
+
+const CATS_BY_ID = {};
+[...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES].forEach(c => CATS_BY_ID[c.id] = c);
+function getCat(id){ return CATS_BY_ID[id] || CATS_BY_ID.other; }
+
+</script>
+  <script>
+/* ============================================================
+   FineAI — умный локальный парсер естественного языка
+   "100к за такси с карты" → {amount, category, account, person, type}
+   ============================================================ */
+
+// Множители суффиксов суммы
+const AMOUNT_SUFFIX = [
+  { re: /(ккк|млрд|миллиард[а-я]*)/, mult: 1e9 },
+  { re: /(кк|млн|миллион[а-я]*|лям[а-я]*|m\b)/, mult: 1e6 },
+  { re: /(к|k|тыс[а-я.]*)/, mult: 1e3 },
+];
+
+// Потолок суммы: защита от ввода вида 1e20 — такие значения ломают
+// точность double (центы теряются задолго до этого) и вёрстку
+const MAX_AMOUNT = 1e12;
+
+// Число + опциональный суффикс (к/тыс/млн). Суффикс обязан кончаться на
+// границе слова — lookahead (?![а-яёa-z]): иначе «100 кофе» превращалось
+// в 100к, а «100 mastercard» — в 100m. Внутренние пробелы/точки/запятые
+// числа остаются разрешёнными («250 000», «1.5млн»).
+const AMOUNT_RE = /(\d[\d\s.,]*\d|\d)\s*(?:(ккк|кк|к|k|m|млрд|млн|тыс[а-я.]*|миллион[а-я]*|миллиард[а-я]*|лям[а-я]*)(?![а-яёa-z]))?/i;
+
+// ВАЖНО: \b в JS-регэкспах не считает кириллицу буквой (без флага u граница
+// вычисляется по ASCII \w), поэтому \bзп\b и подобные никогда не матчились.
+// Границы слов пишем явно: (^|[^а-яё]) слева и (?=[^а-яё]|$) справа.
+// «отдал долг / вернул долг» здесь больше нет — это расход (см. debtout
+// в categories.js); доходом остаются только маркеры со смыслом «мне вернули».
+// «пришл» заменено на пришл[аио] с границей — иначе «пришлось заплатить»
+// считалось доходом.
+const INCOME_MARKERS = /(получил|пришл[аио](?![а-яё])|пришёл|заработал|зарплат|(^|[^а-яё])зп(?=[^а-яё]|$)|аванс|доход|приход|начислил|начислен|кэшб|кешб|cashback|премию|премия|вернул[аи]? мне|мне вернул|мне отдал|вернули долг|долг вернули|продал|выручк|дивиденд|\+\s*\d)/i;
+
+/* ---------- Сумма и валюта ---------- */
+function parseAmountAndCurrency(text, defaultCurrency){
+  const lower = text.toLowerCase();
+  const warnings = [];
+
+  // Валюта — только по отдельному слову или символу, не по подстроке:
+  // «сумка» — не UZS, «рубашка» — не RUB, «евроремонт» — не EUR
+  let currency = defaultCurrency || 'UZS';
+  if (/(^|[^а-яёa-z])(сум(ов|а|ы|е)?|so'?m|uzs|сўм)(?=[^а-яёa-z]|$)/i.test(lower)) currency = 'UZS';
+  else if (/₽/.test(lower) || /(^|[^а-яёa-z])(руб(л(ей|я|и|ь|ях|ям))?|rub)(?=[^а-яёa-z]|$)/i.test(lower)) currency = 'RUB';
+  else if (/\$/.test(lower) || /(^|[^а-яёa-z])(доллар[а-яё]*|usd|бакс[а-яё]*)(?=[^а-яёa-z]|$)/i.test(lower)) currency = 'USD';
+  else if (/€/.test(lower) || /(^|[^а-яёa-z])(евро|eur)(?=[^а-яёa-z]|$)/i.test(lower)) currency = 'EUR';
+  else if (/₸/.test(lower) || /(^|[^а-яёa-z])(тенге|kzt)(?=[^а-яёa-z]|$)/i.test(lower)) currency = 'KZT';
+
+  const m = lower.match(AMOUNT_RE);
+  if (!m) return { amount: 0, currency, amountStr: '', warnings };
+
+  // Несколько сумм в фразе («100к 200к такси продукты») — берём первую,
+  // но честно сигналим наверх, чтобы UI показал предупреждение
+  const allNums = lower.match(new RegExp(AMOUNT_RE.source, 'gi')) || [];
+  if (allNums.length > 1) warnings.push('multiple_amounts');
+
+  let numStr = m[1].trim();
+  const suffix = (m[2] || '').toLowerCase();
+
+  let value;
+  if (suffix){
+    // С суффиксом: точка/запятая = десятичный разделитель (1.5млн)
+    value = parseFloat(numStr.replace(/\s/g,'').replace(',', '.')) || 0;
+    for (const s of AMOUNT_SUFFIX){ if (s.re.test(suffix)){ value *= s.mult; break; } }
+  } else {
+    value = normalizeFullNumber(numStr);
+  }
+
+  if (!isFinite(value) || value < 0) value = 0;
+  if (value > MAX_AMOUNT){ value = MAX_AMOUNT; warnings.push('amount_capped'); }
+
+  // Округляем до сотых, а не до целых: USD/EUR живут с центами
+  return { amount: Math.round(value * 100) / 100, currency, amountStr: m[0], warnings };
+}
+
+// "250 000" -> 250000 ; "5,50" -> 5.5 ; "1.234.567" -> 1234567
+function normalizeFullNumber(str){
+  let s = str.replace(/\s/g,'');
+  const lastSep = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
+  if (lastSep === -1) return parseFloat(s) || 0;
+  const tail = s.slice(lastSep + 1);
+  if (tail.length === 3){
+    // разделитель тысяч
+    return parseFloat(s.replace(/[.,]/g,'')) || 0;
+  }
+  // десятичный разделитель
+  const intPart = s.slice(0, lastSep).replace(/[.,]/g,'');
+  return parseFloat(intPart + '.' + tail) || 0;
+}
+
+/* ---------- Категория ---------- */
+// Короткие ключи (≤4 символов: «пк», «кс», «зал», «под») матчим только как
+// отдельное слово — через includes они ловили «залог», «подписка», «стойка».
+// Регэкспы кэшируем: parseTransaction дёргается на каждый ввод.
+const SHORT_KW_RE_CACHE = {};
+function keywordMatches(lower, kw){
+  if (kw.length > 4) return lower.includes(kw);
+  let re = SHORT_KW_RE_CACHE[kw];
+  if (!re){
+    const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    re = SHORT_KW_RE_CACHE[kw] = new RegExp('(^|[^а-яёa-z])' + esc + '(?=[^а-яёa-z]|$)');
+  }
+  return re.test(lower);
+}
+
+function scoreCategories(lower, list){
+  let best = null, bestScore = 0;
+  for (const cat of list){
+    let score = 0;
+    for (const kw of cat.keywords){
+      if (keywordMatches(lower, kw)){
+        // длинные ключи — более специфичны
+        score += 1 + Math.min(kw.length, 12) / 12;
+      }
+    }
+    if (score > bestScore){ bestScore = score; best = cat; }
+  }
+  return { cat: best, score: bestScore };
+}
+
+/* ---------- Счёт ---------- */
+function detectAccount(lower, accounts){
+  // Пользовательские счета — по имени
+  for (const acc of accounts){
+    const nm = acc.name.toLowerCase();
+    if (nm && lower.includes(nm)) return acc.id;
+  }
+  // Синонимы. \b не работает с кириллицей — границы слов явные.
+  // «карт» заменён на карт(а|ы|е|у|ой|очк): голый префикс ловил «картошку»
+  const cash = accounts.find(a => a._type === 'cash');
+  const card = accounts.find(a => a._type === 'card');
+  if (/(налич|(^|[^а-яёa-z])(нал|налом|кэш|кеш|cash)(?=[^а-яёa-z]|$))/.test(lower) && cash) return cash.id;
+  if (/(карт(а|ы|е|у|ой|очк)|card|uzcard|humo|visa|mastercard|перевод|на счёт|со счёта|payme|click)/.test(lower) && card) return card.id;
+  return null; // будет дефолтный
+}
+
+/* ---------- Перевод между счетами ---------- */
+// Сопоставить кусок текста со счётом (по имени или синонимам нал/карта)
+function matchAccount(fragment, accounts){
+  const f = ' ' + fragment.trim() + ' ';
+  for (const acc of accounts){
+    const nm = (acc.name||'').toLowerCase();
+    if (nm && f.includes(nm)) return acc.id;
+  }
+  if (/(налич|(^|[^а-яёa-z])(нал|налом|кэш|кеш|cash)(?=[^а-яёa-z]|$))/.test(f)){ const c=accounts.find(a=>a._type==='cash'); if(c) return c.id; }
+  if (/(карт(а|ы|е|у|ой|очк)|card|счёт|счет|humo|uzcard|visa|master)/.test(f)){ const c=accounts.find(a=>a._type==='card'); if(c) return c.id; }
+  return null;
+}
+
+// Вернуть {fromAccountId, toAccountId} если фраза — перевод между СВОИМИ счетами, иначе null
+function detectTransfer(lower, accounts){
+  const cash = accounts.find(a => a._type === 'cash');
+  const card = accounts.find(a => a._type === 'card');
+  const cashId = cash && cash.id, cardId = card && card.id;
+
+  // Явный перевод "с X на Y"
+  if (/(перевёл|перевел|перекин|перебросил|переложил|перевод|между\s+счет)/.test(lower)){
+    const m = lower.match(/(?:^|\s)(?:с|со)\s+(.+?)\s+на\s+(.+)$/);
+    if (m){
+      const from = matchAccount(m[1], accounts);
+      const to = matchAccount(m[2], accounts);
+      if (from && to && from !== to) return { fromAccountId: from, toAccountId: to };
+    }
+    if (/между\s+счет/.test(lower) && cardId && cashId)
+      return { fromAccountId: cardId, toAccountId: cashId };
+  }
+  // Снятие наличных: карта → наличные (\b мёртв для кириллицы — явные границы)
+  if (/обналич/.test(lower) ||
+      (/(^|[^а-яё])(снял|снятие|снять)/.test(lower)
+        && /(налич|(^|[^а-яё])нал(?=[^а-яё]|$)|банкомат|с\s*карт|со\s*счёт|деньг|\d)/.test(lower)
+        && !/(кварт|(^|[^а-яё])кв(?=[^а-яё]|$)|аренд|жиль|снял дом)/.test(lower))){
+    if (cardId && cashId) return { fromAccountId: cardId, toAccountId: cashId };
+  }
+  // Внесение наличных: наличные → карта
+  if (/(внёс|внес|положил|пополнил|закинул|зачислил)/.test(lower)
+      && /(карт|счёт|счет)/.test(lower)
+      && !/(телефон|номер|связь|баланс телефона)/.test(lower)){
+    if (cashId && cardId) return { fromAccountId: cashId, toAccountId: cardId };
+  }
+  return null;
+}
+
+/* ---------- Человек / на кого ---------- */
+const RELATION_MAP = [
+  { re:/(девушк|подруг|герлфренд|любим)/, label:'Девушка' },
+  { re:/(жен[ае]|супруг)/, label:'Жена' },
+  { re:/(парн[юя]|бойфренд|муж[уа]?)/, label:'Партнёр' },
+  { re:/(мам|матер)/, label:'Мама' },
+  { re:/(пап|отц|батя)/, label:'Папа' },
+  { re:/(брат)/, label:'Брат' },
+  { re:/(сестр)/, label:'Сестра' },
+  { re:/(друг|друз|корефан|братан)/, label:'Друзья' },
+  { re:/(коллег)/, label:'Коллеги' },
+  { re:/(ребён|дет[яи]|сын|дочь|дочк)/, label:'Дети' },
+];
+
+function detectPerson(lower, people, original){
+  if (/(на себя|себе|один|одна|сам[аи]?)/.test(lower)) return 'Я';
+
+  // Настроенные люди по имени
+  for (const p of people){
+    if (p === 'Я') continue;
+    if (lower.includes(p.toLowerCase())) return p;
+  }
+  // Отношения
+  for (const r of RELATION_MAP){
+    if (r.re.test(lower)) return r.label;
+  }
+  // Эвристика имени после предлога — только если слово написано с заглавной
+  // в ИСХОДНОМ тексте: имена пишут с большой буквы, а «суши с лососем» и
+  // «кофе с молоком» — нет. Автокапитализация клавиатуры трогает только
+  // первое слово фразы, а здесь перед именем всегда стоит предлог.
+  if (original){
+    const m = original.match(/(?:^|\s)(?:[Дд]ля|[Сс]о?)\s+([А-ЯЁ][а-яё]{2,})/);
+    if (m){
+      const word = m[1].toLowerCase();
+      const STOP = ['карт','счёт','счет','налич','собой','работ','утра','деньг','долг','подписк'];
+      if (!STOP.some(s => word.startsWith(s))) return m[1];
+    }
+  }
+  return 'Я';
+}
+
+/* ---------- Главная функция ---------- */
+function parseTransaction(text, ctx){
+  const lower = ' ' + text.toLowerCase() + ' ';
+  const original = ' ' + text + ' '; // для проверки заглавных букв (имена)
+  const { amount, currency, warnings } = parseAmountAndCurrency(text, ctx.defaultCurrency);
+
+  // Перевод между своими счетами имеет приоритет
+  const transfer = detectTransfer(lower, ctx.accounts);
+  if (transfer && transfer.fromAccountId && transfer.toAccountId
+      && transfer.fromAccountId !== transfer.toAccountId){
+    return {
+      type: 'transfer',
+      amount, currency,
+      fromAccountId: transfer.fromAccountId,
+      toAccountId: transfer.toAccountId,
+      accountId: transfer.fromAccountId,
+      person: 'Я',
+      note: text.trim(),
+      confidence: 2,
+      warnings,
+    };
+  }
+
+  const incScore = scoreCategories(lower, INCOME_CATEGORIES);
+  const expScore = scoreCategories(lower, EXPENSE_CATEGORIES);
+  const hasIncomeMarker = INCOME_MARKERS.test(lower);
+
+  let type, category;
+  if (hasIncomeMarker && incScore.score >= expScore.score){
+    type = 'income';
+    category = incScore.cat || getCat('otherin');
+  } else if (incScore.score > expScore.score + 0.5){
+    type = 'income';
+    category = incScore.cat;
+  } else if (expScore.score > 0){
+    type = 'expense';
+    category = expScore.cat;
+  } else if (hasIncomeMarker){
+    type = 'income';
+    category = incScore.cat || getCat('otherin');
+  } else {
+    type = 'expense';
+    // Общие глаголы покупки — фолбэк, а не ключевые слова: иначе «купил стики»
+    // уходило в Покупки вместо конкретной категории
+    category = /(купил|заказал)/.test(lower) ? getCat('shopping') : getCat('other');
+  }
+
+  const accountId = detectAccount(lower, ctx.accounts);
+  const person = type === 'expense' ? detectPerson(lower, ctx.people, original) : 'Я';
+
+  return {
+    type,
+    amount,
+    currency,
+    categoryId: category.id,
+    accountId: accountId || ctx.defaultAccountId,
+    person,
+    note: text.trim(),
+    confidence: (type === 'income' ? incScore.score : expScore.score),
+    warnings,
+  };
+}
+
+</script>
+  <script>
+/* ============================================================
+   FineAI — приложение (state, UI, charts, Telegram)
+   ============================================================ */
+
+/* ---------------- Telegram SDK ---------------- */
+const TG = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (TG){
+  try{ TG.ready(); TG.expand(); }catch(e){}
+  /* Свайп вниз внутри приложения перехватывался Telegram и закрывал его прямо
+     во время прокрутки длинного списка операций. */
+  try{ TG.disableVerticalSwipes && TG.disableVerticalSwipes(); }catch(e){}
+  /* Системная «Назад» на Android закрывала приложение целиком. */
+  try{
+    TG.BackButton && TG.BackButton.onClick(() => {
+      const modalOpen = !modalHost.classList.contains('hidden') && !modalHost.classList.contains('is-closing');
+      if (modalOpen) closeModal();
+      else if (ui.screen !== 'add') go('add');
+    });
+  }catch(e){}
+  try{ TG.onEvent && TG.onEvent('themeChanged', () => { if (state.themeAuto) applyTheme(); }); }catch(e){}
+}
+/* Кнопка «Назад» показывается только когда есть куда возвращаться. */
+function syncBackButton(){
+  if (!TG || !TG.BackButton) return;
+  try{
+    const modalOpen = !modalHost.classList.contains('hidden') && !modalHost.classList.contains('is-closing');
+    const needed = modalOpen || ui.screen !== 'add';
+    needed ? TG.BackButton.show() : TG.BackButton.hide();
+  }catch(e){}
+}
+function haptic(kind){
+  try{
+    if (!TG || !TG.HapticFeedback) return;
+    if (kind === 'ok') TG.HapticFeedback.notificationOccurred('success');
+    else if (kind === 'err') TG.HapticFeedback.notificationOccurred('error');
+    else TG.HapticFeedback.impactOccurred('light');
+  }catch(e){}
+}
+
+/* ---------------- Currency ---------------- */
+const CURRENCIES = {
+  UZS: { sym:'сум', code:'UZS', pos:'after' },
+  RUB: { sym:'₽',   code:'RUB', pos:'after' },
+  USD: { sym:'$',   code:'USD', pos:'before' },
+  EUR: { sym:'€',   code:'EUR', pos:'before' },
+  KZT: { sym:'₸',   code:'KZT', pos:'after' },
+};
+function groupNum(n){
+  const neg = n < 0; n = Math.abs(Math.round(n));
+  const s = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return (neg ? '−' : '') + s;
+}
+function fmtMoney(n, code){
+  code = code || state.currency;
+  const c = CURRENCIES[code] || CURRENCIES.UZS;
+  const num = groupNum(n);
+  return c.pos === 'before' ? `${c.sym}${num}` : `${num} ${c.sym}`;
+}
+function curSym(code){ return (CURRENCIES[code||state.currency]||CURRENCIES.UZS).sym; }
+
+/* ---------------- State ---------------- */
+const LS_KEY = 'fineai_state_v1';
+let state = loadState();
+let ui = { screen:'add', dashMonth: monthKey(new Date()), historyTab:'tx' };
+
+function defaultState(){
+  return {
+    currency: 'UZS',
+    theme: 'light',
+    themeAuto: true,   // пока true — следуем за темой Telegram
+    accounts: [
+      { id:'cash', name:'Наличные', ic:'acc-cash', _type:'cash', initialBalance:0 },
+      { id:'card', name:'Карта',    ic:'acc-card', _type:'card', initialBalance:0 },
+    ],
+    defaultAccountId: 'card',
+    people: ['Я', 'Девушка', 'Друзья'],
+    transactions: [],
+    debts: [],
+    budgets: {},   // { [categoryId]: месячный лимит }
+  };
+}
+/* Экранирование пользовательского текста перед вставкой в innerHTML.
+   Имена счетов, людей, должников и заметки приходят от пользователя и из
+   импортированного файла — без этого любой из них может выполнить код. */
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function accIconByType(type, name, id){
+  const t = ['cash','card','custom'].includes(type) ? type : guessAccType(name, id);
+  return t === 'card' ? 'acc-card' : t === 'cash' ? 'acc-cash' : 'acc-bank';
+}
+
+/* Тип счёта по названию — та же логика, что при создании счёта вручную. */
+function guessAccType(name, id){
+  const s = String(name || '').toLowerCase() + ' ' + String(id || '').toLowerCase();
+  if (/карт|card|visa|master|humo|uzcard|счёт|счет/.test(s)) return 'card';
+  if (/нал|cash|кэш|кеш/.test(s)) return 'cash';
+  return 'custom';
+}
+
+/* Приводит любой объект к рабочему состоянию: чинит типы, выкидывает мусор.
+   Используется и при загрузке из localStorage, и при импорте файла — чтобы
+   битые данные не могли превратить приложение в кирпич. */
+function sanitizeState(raw){
+  /* d держим нетронутым: Object.assign(d, raw) мутировал бы сам источник
+     запасных значений, и подстановка дефолтов ломалась бы об уже испорченные
+     поля (people: null затирал бы и дефолтный список тоже). */
+  const d = defaultState();
+  const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+  const s = Object.assign({}, d, src);
+
+  if (!CURRENCIES[s.currency]) s.currency = d.currency;
+  s.theme = s.theme === 'dark' ? 'dark' : 'light';
+  s.themeAuto = s.themeAuto !== false;
+
+  if (!Array.isArray(s.accounts) || !s.accounts.length) s.accounts = d.accounts;
+  s.accounts = s.accounts
+    .filter(a => a && typeof a === 'object' && a.id)
+    .map(a => ({
+      id: String(a.id),
+      name: String(a.name || 'Счёт'),
+      /* Раньше у счёта хранился эмодзи. В старых копиях он ещё встречается —
+         не тащим его в интерфейс, а подбираем иконку по типу счёта. */
+      ic: ICONS[a.ic] ? a.ic : accIconByType(a._type, a.name, a.id),
+      /* Парсер опознаёт «снял с карты» / «положил наличными» именно по _type.
+         Если поле потерялось (старый бэкап, ручная правка), выводим его из
+         названия — иначе переводы молча перестают определяться. */
+      _type: ['cash','card','custom'].includes(a._type) ? a._type : guessAccType(a.name, a.id),
+      initialBalance: Number.isFinite(+a.initialBalance) ? +a.initialBalance : 0,
+    }));
+  if (!s.accounts.length) s.accounts = d.accounts;
+
+  if (!Array.isArray(s.people)) s.people = d.people.slice();
+  s.people = s.people.filter(p => typeof p === 'string' && p.trim()).map(p => p.trim());
+  if (!s.people.includes('Я')) s.people.unshift('Я');
+
+  const accIds = new Set(s.accounts.map(a => a.id));
+  if (!accIds.has(s.defaultAccountId)) s.defaultAccountId = s.accounts[0].id;
+
+  if (!Array.isArray(s.transactions)) s.transactions = [];
+  s.transactions = s.transactions.filter(t =>
+    t && typeof t === 'object' && t.id &&
+    Number.isFinite(+t.amount) &&
+    ['expense','income','transfer'].includes(t.type) &&
+    Number.isFinite(+t.ts)
+  ).map(t => {
+    const tx = {
+      id: String(t.id),
+      type: t.type,
+      amount: Math.abs(+t.amount),
+      currency: CURRENCIES[t.currency] ? t.currency : s.currency,
+      note: String(t.note || ''),
+      ts: +t.ts,
+    };
+    if (t.type === 'transfer'){
+      tx.fromAccountId = accIds.has(t.fromAccountId) ? t.fromAccountId : s.defaultAccountId;
+      tx.toAccountId   = accIds.has(t.toAccountId)   ? t.toAccountId   : s.defaultAccountId;
+    } else {
+      tx.categoryId = String(t.categoryId || 'other');
+      tx.accountId  = accIds.has(t.accountId) ? t.accountId : s.defaultAccountId;
+      tx.person     = String(t.person || 'Я');
+      if (t.debtId) tx.debtId = String(t.debtId);
+    }
+    return tx;
+  });
+
+  if (!Array.isArray(s.debts)) s.debts = [];
+  s.debts = s.debts.filter(x =>
+    x && typeof x === 'object' && x.id && Number.isFinite(+x.amount)
+  ).map(x => ({
+    id: String(x.id),
+    who: String(x.who || 'Без имени'),
+    direction: x.direction === 'iowe' ? 'iowe' : 'tome',
+    amount: Math.abs(+x.amount),
+    paid: Number.isFinite(+x.paid) ? Math.max(0, +x.paid) : 0,
+    currency: CURRENCIES[x.currency] ? x.currency : s.currency,
+    note: String(x.note || ''),
+    ts: Number.isFinite(+x.ts) ? +x.ts : Date.now(),
+  }));
+
+  if (!s.budgets || typeof s.budgets !== 'object' || Array.isArray(s.budgets)) s.budgets = {};
+  else {
+    const b = {};
+    for (const [k,v] of Object.entries(s.budgets)) if (Number.isFinite(+v) && +v > 0) b[k] = +v;
+    s.budgets = b;
+  }
+
+  return s;
+}
+
+function loadState(){
+  let raw = null;
+  try{ raw = localStorage.getItem(LS_KEY); }catch(e){ return defaultState(); }
+  if (!raw) return defaultState();
+  try{
+    return sanitizeState(JSON.parse(raw));
+  }catch(e){
+    /* Данные повреждены. Не затираем их молча — сохраняем оригинал отдельным
+       ключом, иначе первое же сохранение уничтожит то, что можно было спасти. */
+    try{ localStorage.setItem(LS_KEY + '_corrupt_' + Date.now(), raw); }catch(_){}
+    setTimeout(() => toast('Данные были повреждены, начинаем заново'), 600);
+    return defaultState();
+  }
+}
+
+/* Возвращает true при успехе. Молчаливый провал здесь — худший из возможных
+   багов: пользователь видит «сохранено», а данных нет. */
+function save(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    cloudSaveDebounced();
+    return true;
+  }catch(e){
+    toast('Не удалось сохранить — память заполнена. Сделай экспорт!');
+    return false;
+  }
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ============================================================
+   СЧЁТЧИК СОБЫТИЙ
+   Считает ТОЛЬКО обезличенные действия: «открыл», «сохранил трату»,
+   «поправил категорию». Суммы, заметки, имена и категории НЕ отправляются
+   и не сохраняются — обещание «данные только у тебя» должно оставаться
+   правдой, иначе всей затее грош цена.
+
+   Работает в двух слоях:
+   1) локальный — цифры копятся в состоянии и видны в настройках. Работает
+      всегда, даже без интернета и без аккаунта.
+   2) внешний — если заполнить ANALYTICS ниже, те же события уходят в Umami
+      или Plausible. Пока пусто — слой просто выключен.
+   ============================================================ */
+const ANALYTICS = {
+  src: '',        // напр. 'https://cloud.umami.is/script.js'
+  websiteId: '',  // идентификатор сайта из личного кабинета
+};
+
+const DAYS_KEPT = 90;   // хранить помесячную историю дольше нет смысла
+
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function ensureStats(){
+  if (!state.stats || typeof state.stats !== 'object') state.stats = {};
+  const s = state.stats;
+  if (!s.firstOpenTs) s.firstOpenTs = Date.now();
+  if (!s.events || typeof s.events !== 'object') s.events = {};
+  if (!s.days || typeof s.days !== 'object') s.days = {};
+  return s;
+}
+
+/* Внешний счётчик подключаем лениво и только если он настроен: лишний запрос
+   в мобильной сети Telegram дороже, чем кажется. */
+function initAnalytics(){
+  if (!ANALYTICS.src || !ANALYTICS.websiteId) return;
+  try{
+    const sc = document.createElement('script');
+    sc.async = true;
+    sc.defer = true;
+    sc.src = ANALYTICS.src;
+    sc.setAttribute('data-website-id', ANALYTICS.websiteId);
+    document.head.appendChild(sc);
+  }catch(e){}
+}
+
+function track(name, props){
+  try{
+    const s = ensureStats();
+    s.events[name] = (s.events[name] || 0) + 1;
+
+    const k = todayKey();
+    if (!s.days[k]) s.days[k] = {};
+    s.days[k][name] = (s.days[k][name] || 0) + 1;
+    s.lastSeen = Date.now();
+
+    // не даём истории раздуваться бесконечно
+    const keys = Object.keys(s.days).sort();
+    while (keys.length > DAYS_KEPT) delete s.days[keys.shift()];
+
+    // внешний слой — только имя события и безопасные метки
+    if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, props || {});
+    else if (window.plausible) window.plausible(name, props ? { props } : undefined);
+  }catch(e){}
+}
+
+/* Сколько дней подряд человек пользуется — прокси привычки. */
+function activeDaysStreak(){
+  const s = ensureStats();
+  let n = 0;
+  const d = new Date();
+  for (;;){
+    const k = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    if (!s.days[k]) break;
+    n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+
+/* ============================================================
+   КОПИЯ В TELEGRAM (CloudStorage)
+   localStorage в WebView не вечен: чистка кэша Telegram, переустановка или
+   нехватка места на iOS уносят всё. CloudStorage привязан к аккаунту, живёт
+   на серверах Telegram и переживает смену устройства. Бесплатно, без бэкенда.
+   Лимит: 1024 ключа по 4096 символов — режем состояние на куски.
+   ============================================================ */
+const CLOUD_PREFIX = 'fa_';
+const CLOUD_META   = 'fa_meta';
+const CHUNK_SIZE   = 3500;      // с запасом от лимита в 4096
+const MAX_CHUNKS   = 900;       // остаток от 1024 — под метаданные и рост
+
+let cloudBusy = false;          // не пишем поверх идущего восстановления
+let cloudTimer = null;
+
+function cloudAvailable(){
+  try{
+    return !!(TG && TG.CloudStorage && TG.isVersionAtLeast && TG.isVersionAtLeast('6.9'));
+  }catch(e){ return false; }
+}
+
+function chunkString(s, size){
+  const out = [];
+  for (let i = 0; i < s.length; i += size) out.push(s.slice(i, i + size));
+  return out;
+}
+
+/* Пишем куски последовательно: параллельные вызовы CloudStorage на слабых
+   клиентах теряются молча. */
+function cloudWriteChunks(chunks, done){
+  let i = 0;
+  const step = () => {
+    if (i >= chunks.length) return done(null);
+    TG.CloudStorage.setItem(CLOUD_PREFIX + i, chunks[i], (err) => {
+      if (err) return done(err);
+      i++; step();
+    });
+  };
+  step();
+}
+
+function cloudSave(cb){
+  cb = cb || function(){};
+  if (!cloudAvailable()) return cb('unavailable');
+  if (cloudBusy) return cb('busy');
+
+  const json = JSON.stringify(state);
+  const chunks = chunkString(json, CHUNK_SIZE);
+  if (chunks.length > MAX_CHUNKS) return cb('too_big');
+
+  cloudBusy = true;
+  cloudWriteChunks(chunks, (err) => {
+    if (err){ cloudBusy = false; return cb(err); }
+    /* Метаданные пишем ПОСЛЕ кусков: если запись оборвётся на середине,
+       meta останется от прошлой удачной копии и восстановление не подхватит
+       половину данных. */
+    const meta = JSON.stringify({ n: chunks.length, ts: Date.now(), len: json.length });
+    TG.CloudStorage.setItem(CLOUD_META, meta, (err2) => {
+      if (err2){ cloudBusy = false; return cb(err2); }
+      state.lastCloudTs = Date.now();
+      try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(_){}
+      // подчищаем куски от прошлой, более длинной копии
+      const stale = [];
+      for (let i = chunks.length; i < chunks.length + 20; i++) stale.push(CLOUD_PREFIX + i);
+      TG.CloudStorage.removeItems(stale, () => { cloudBusy = false; cb(null); });
+    });
+  });
+}
+
+/* Копию обновляем с задержкой: при быстром вводе нескольких операций подряд
+   уходит одна запись вместо пяти. */
+function cloudSaveDebounced(){
+  if (!cloudAvailable()) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => cloudSave(), 3000);
+}
+
+function cloudRead(cb){
+  if (!cloudAvailable()) return cb('unavailable');
+  TG.CloudStorage.getItem(CLOUD_META, (err, raw) => {
+    if (err) return cb(err);
+    if (!raw) return cb('empty');
+    let meta;
+    try{ meta = JSON.parse(raw); }catch(e){ return cb('bad_meta'); }
+    if (!meta || !meta.n) return cb('bad_meta');
+
+    const keys = [];
+    for (let i = 0; i < meta.n; i++) keys.push(CLOUD_PREFIX + i);
+
+    const parts = [];
+    let at = 0;
+    const step = () => {
+      if (at >= keys.length){
+        const json = parts.join('');
+        let obj;
+        try{ obj = JSON.parse(json); }catch(e){ return cb('corrupt'); }
+        return cb(null, sanitizeState(obj), meta);
+      }
+      const batch = keys.slice(at, at + 40);
+      TG.CloudStorage.getItems(batch, (e2, values) => {
+        if (e2) return cb(e2);
+        for (const k of batch){
+          const v = values ? values[k] : null;
+          if (v == null || v === '') return cb('incomplete');
+          parts.push(v);
+        }
+        at += batch.length;
+        step();
+      });
+    };
+    step();
+  });
+}
+
+/* Восстановление затирает всё, что сейчас на устройстве, — спрашиваем,
+   и показываем обе стороны сравнения, чтобы выбор был осознанным. */
+function confirmRestore(next, meta){
+  const when = meta && meta.ts ? new Date(meta.ts).toLocaleString('ru-RU') : 'неизвестно когда';
+  openModal(`
+    <h3>Восстановить из копии?</h3>
+    <div class="debt-note">Копия от ${esc(when)}: операций — ${next.transactions.length}, долгов — ${next.debts.length}.</div>
+    <div class="debt-note">Сейчас на этом устройстве: операций — ${state.transactions.length}, долгов — ${state.debts.length}.</div>
+    <div class="debt-note">Всё, что на устройстве, будет заменено копией.</div>
+    <div class="preview-actions" style="margin-top:16px">
+      <button class="pill-btn ghost" id="rsNo">Отмена</button>
+      <button class="pill-btn accent" id="rsYes">Восстановить</button>
+    </div>
+  `, () => {
+    document.getElementById('rsNo').addEventListener('click', closeModal);
+    document.getElementById('rsYes').addEventListener('click', () => {
+      const prev = state;
+      try{ localStorage.setItem(LS_KEY + '_before_restore', JSON.stringify(prev)); }catch(_){}
+      state = next;
+      try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+      catch(e){ state = prev; toast('Не удалось записать — память заполнена'); closeModal(); return; }
+      track('cloud_restored');
+      haptic('ok'); closeModal(); toast('Восстановлено');
+      applyTheme(); renderSettings(); updateBrandBalance();
+    });
+  });
+}
+
+function cloudStatusText(cb){
+  if (!TG) return cb('Работает только внутри Telegram');
+  if (!cloudAvailable()) return cb('Твоя версия Telegram не поддерживает копию — обнови приложение');
+  TG.CloudStorage.getItem(CLOUD_META, (err, raw) => {
+    if (err || !raw) return cb('Копии пока нет');
+    try{
+      const m = JSON.parse(raw);
+      const d = new Date(m.ts);
+      cb('Последняя копия: ' + d.toLocaleString('ru-RU'));
+    }catch(e){ cb('Копия есть'); }
+  });
+}
+
+/* ---------------- Theme ---------------- */
+/* Должно совпадать с --bg в styles.css, иначе вокруг приложения в Telegram
+   появится полоса чужого цвета. При смене оформления менять здесь тоже. */
+const THEME_BG = { light:'#F4F1FC', dark:'#0F0C17' };
+/* Шапка Telegram красится в цвет фона темы: сплошного цветного масштхеда
+   больше нет, и фиолетовая системная полоса висела бы над светлой шапкой
+   чужеродной лентой. */
+/* Пока пользователь сам не выбрал тему, идём за темой Telegram — иначе при
+   тёмном мессенджере приложение открывается белым экраном в глаза. */
+function resolvedTheme(){
+  if (state.themeAuto && TG && TG.colorScheme) return TG.colorScheme === 'dark' ? 'dark' : 'light';
+  return state.theme === 'dark' ? 'dark' : 'light';
+}
+function applyTheme(){
+  const t = resolvedTheme();
+  document.documentElement.setAttribute('data-theme', t);
+  const bg = THEME_BG[t];
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', bg);
+  try{ TG && TG.setHeaderColor && TG.setHeaderColor(bg); TG && TG.setBackgroundColor && TG.setBackgroundColor(bg); }catch(e){}
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.innerHTML = icon(t === 'dark' ? 'theme-light' : 'theme-dark');
+}
+function setTheme(t){
+  state.theme = t === 'dark' ? 'dark' : 'light';
+  state.themeAuto = false;   // выбор руками отменяет автоподстройку под Telegram
+  save(); applyTheme(); haptic();
+}
+
+/* ---------------- Helpers ---------------- */
+function monthKey(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function monthLabel(key){
+  const [y,m] = key.split('-').map(Number);
+  const names = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  return names[m-1] + ' ' + y;
+}
+function txMonth(tx){ const d = new Date(tx.ts); return monthKey(d); }
+function accById(id){ return state.accounts.find(a => a.id === id) || state.accounts[0]; }
+function ctx(){
+  return {
+    accounts: state.accounts,
+    people: state.people,
+    defaultCurrency: state.currency,
+    defaultAccountId: state.defaultAccountId,
+  };
+}
+/* Балансы считаются ПО ВАЛЮТАМ. Складывать доллары с сумами как обычные числа
+   нельзя — цифра получится молча неверной, а это главное, ради чего открывают
+   приложение. Возвращаем карту { UZS: 100, USD: -10 }. */
+function accountBalanceByCurrency(accId){
+  const acc = state.accounts.find(a => a.id === accId);
+  const out = {};
+  const add = (code, v) => { out[code] = (out[code] || 0) + v; };
+
+  add(state.currency, (acc && Number.isFinite(+acc.initialBalance)) ? +acc.initialBalance : 0);
+
+  for (const t of state.transactions){
+    const code = CURRENCIES[t.currency] ? t.currency : state.currency;
+    if (t.type === 'transfer'){
+      if (t.fromAccountId === accId) add(code, -t.amount);
+      if (t.toAccountId === accId)   add(code,  t.amount);
+      continue;
+    }
+    if (t.accountId !== accId) continue;
+    add(code, t.type === 'income' ? t.amount : -t.amount);
+  }
+  return out;
+}
+/* Баланс в основной валюте — то, что показывается крупной цифрой. */
+function accountBalance(accId){ return accountBalanceByCurrency(accId)[state.currency] || 0; }
+/* Остатки в прочих валютах — показываются отдельной строкой, а не приплюсовываются. */
+function accountForeign(accId){
+  const all = accountBalanceByCurrency(accId);
+  const out = {};
+  for (const [code, v] of Object.entries(all)) if (code !== state.currency && Math.round(v) !== 0) out[code] = v;
+  return out;
+}
+function totalBalance(){ return state.accounts.reduce((s,a)=>s+accountBalance(a.id),0); }
+/* Есть ли вообще операции в чужой валюте — чтобы честно предупредить в UI. */
+function hasForeignCurrency(){
+  return state.transactions.some(t => t.currency && t.currency !== state.currency);
+}
+
+/* Приглушённая подложка под эмодзи категории. Цвета категорий теперь ссылки
+   на CSS-переменные, к ним нельзя просто дописать альфу — для каждой есть
+   парная переменная -soft, которая к тому же меняется вместе с темой. */
+function softBg(color){
+  const c = String(color || '');
+  return c.startsWith('var(') ? c.replace(/\)\s*$/, '-soft)') : c + '22';
+}
+
+/* Подставляет иконки в статическую разметку: <span data-ic="settings"></span>.
+   Динамические места зовут icon() напрямую. */
+function hydrateIcons(root){
+  (root || document).querySelectorAll('[data-ic]').forEach(el => {
+    el.innerHTML = icon(el.dataset.ic, Number(el.dataset.icSize) || 20);
+  });
+}
+
+/* Русские окончания: 1 категория, 2 категории, 5 категорий. */
+function plural(n, one, few, many){
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b > 1 && b < 5) return few;
+  if (b === 1) return one;
+  return many;
+}
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden', 'is-hiding');
+  clearTimeout(toast._t); clearTimeout(toast._h);
+  toast._t = setTimeout(() => {
+    el.classList.add('is-hiding');
+    toast._h = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('is-hiding'); }, 190);
+  }, 1900);
+}
+function fmtDate(ts){
+  const d = new Date(ts), now = new Date();
+  const today = now.toDateString() === d.toDateString();
+  const yest = new Date(now - 86400000).toDateString() === d.toDateString();
+  if (today) return 'Сегодня';
+  if (yest) return 'Вчера';
+  return d.toLocaleDateString('ru-RU', { day:'numeric', month:'long' });
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function go(screen){
+  ui.screen = screen;
+  document.querySelectorAll('.screen').forEach(s =>
+    s.classList.toggle('hidden', s.dataset.screen !== screen));
+  document.querySelectorAll('.tabbar-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.nav === screen));
+  window.scrollTo(0,0);
+  syncBackButton();
+  if (screen === 'history') renderHistory();
+  if (screen === 'dash') renderDash();
+  if (screen === 'debts') renderDebts();
+  if (screen === 'settings') renderSettings();
+  if (screen === 'add') renderAddScreen();
+}
+document.querySelectorAll('.tabbar-btn').forEach(b =>
+  b.addEventListener('click', () => { haptic(); go(b.dataset.nav); }));
+document.getElementById('settingsBtn').addEventListener('click', () => { haptic(); go('settings'); });
+document.getElementById('themeBtn').addEventListener('click', () => {
+  setTheme(state.theme === 'dark' ? 'light' : 'dark');
+});
+
+/* ============================================================
+   ВВОД (Add screen)
+   ============================================================ */
+let draft = null;
+const nlInput = document.getElementById('nlInput');
+const previewCard = document.getElementById('previewCard');
+
+function renderAddScreen(){
+  updateBrandBalance();
+  renderDaySummary();
+  renderRecent();
+}
+/* Баланс в шапке стал главной цифрой экрана, поэтому на узких экранах он не
+   должен обрезаться многоточием: «5 000 000 сум» ужимаем до «5 млн сум».
+   Точное значение всегда видно в панели «Счета» на дашборде. */
+function fmtMoneyCompact(n){
+  const a = Math.abs(n);
+  if (a < 1e6) return fmtMoney(n);
+  const sign = n < 0 ? '−' : '';
+  const c = CURRENCIES[state.currency] || CURRENCIES.UZS;
+  const round = (v, d) => String(+v.toFixed(d)).replace('.', ',');
+  const num = a >= 1e9 ? round(a/1e9, 1) + ' млрд' : round(a/1e6, a >= 1e7 ? 0 : 1) + ' млн';
+  return c.pos === 'before' ? `${sign}${c.sym}${num}` : `${sign}${num} ${c.sym}`;
+}
+function updateBrandBalance(){
+  const el = document.getElementById('brandBalance');
+  const full = totalBalance();
+  el.textContent = fmtMoneyCompact(full);
+  el.title = fmtMoney(full);          // точное значение по долгому нажатию/наведению
+}
+/* Что сказать после сохранения. Голое «Сохранено» ничего не даёт: человек
+   сделал работу и не получил ничего взамен. Отвечаем тем, что ему полезно —
+   остатком лимита, если он есть, иначе итогом дня. */
+function savedHint(tx){
+  const base = tx.type === 'expense' ? 'Расход сохранён' : 'Доход сохранён';
+  if (tx.type !== 'expense') return base;
+
+  const limit = state.budgets && state.budgets[tx.categoryId];
+  if (limit > 0){
+    const month = monthKey(new Date(tx.ts || Date.now()));
+    const spent = state.transactions
+      .filter(t => t.type === 'expense' && t.categoryId === tx.categoryId
+                && txMonth(t) === month && (!t.currency || t.currency === state.currency))
+      .reduce((s,t) => s + t.amount, 0);
+    const cat = getCat(tx.categoryId).name;
+    return spent > limit
+      ? `Лимит «${cat}» превышен на ${fmtMoney(spent - limit)}`
+      : `По «${cat}» осталось ${fmtMoney(limit - spent)}`;
+  }
+
+  const spentToday = todayTx()
+    .filter(t => t.type === 'expense')
+    .reduce((s,t) => s + t.amount, 0);
+  return spentToday ? `Сегодня потрачено ${fmtMoney(spentToday)}` : base;
+}
+
+/* Операции сегодняшнего дня в основной валюте. Нужны и для строки итога,
+   и для подсказки после сохранения. */
+function todayTx(){
+  const key = todayKey();
+  return state.transactions.filter(t =>
+    dateInputValue(t.ts) === key && (!t.currency || t.currency === state.currency));
+}
+
+/* Итог дня прямо над списком: ввод перестаёт быть «записал и ничего».
+   Показываем только когда сегодня что-то было — иначе это лишний шум. */
+function renderDaySummary(){
+  const box = document.getElementById('daySummary');
+  if (!box) return;
+  const txs = todayTx().filter(t => t.type !== 'transfer');
+  if (!txs.length){ box.classList.add('hidden'); box.innerHTML = ''; return; }
+
+  const spent  = txs.filter(t => t.type === 'expense').reduce((s,t) => s + t.amount, 0);
+  const earned = txs.filter(t => t.type === 'income').reduce((s,t) => s + t.amount, 0);
+
+  const parts = [];
+  if (spent)  parts.push(`<span class="ds-val exp">−${fmtMoney(spent)}</span>`);
+  if (earned) parts.push(`<span class="ds-val inc">+${fmtMoney(earned)}</span>`);
+
+  box.classList.remove('hidden');
+  box.innerHTML = `<span class="ds-cap">Сегодня</span>${parts.join('<span class="ds-sep">·</span>')}
+    <span class="ds-count">${txs.length} ${plural(txs.length,'операция','операции','операций')}</span>`;
+}
+
+function renderRecent(){
+  const box = document.getElementById('recentList');
+  const items = [...state.transactions].sort((a,b)=>b.ts-a.ts).slice(0,4);
+  box.innerHTML = items.length ? items.map(txRow).join('')
+    : `<div class="empty">Пока пусто — добавь первую операцию</div>`;
+  bindTxRows(box);
+}
+
+let parseTimer;
+nlInput.addEventListener('input', () => {
+  clearTimeout(parseTimer);
+  const v = nlInput.value.trim();
+  if (!v){ previewCard.classList.add('hidden'); draft = null; return; }
+  parseTimer = setTimeout(doParse, 350);
+});
+document.getElementById('parseBtn').addEventListener('click', () => { haptic(); doParse(); });
+
+function doParse(){
+  const v = nlInput.value.trim();
+  if (!v) return;
+  const prevTs = draft && draft.ts;   // выбранную дату не сбрасываем при переразборе
+  draft = parseTransaction(v, ctx());
+  draft.ts = prevTs || Date.now();
+  renderPreview();
+}
+
+function renderPreview(){
+  if (!draft) return;
+  previewCard.classList.remove('hidden');
+  const isTransfer = draft.type === 'transfer';
+  const isExp = draft.type === 'expense';
+  /* Тип операции задаём классом, а не inline-цветом: так оформление целиком
+     живёт в CSS и подчиняется теме, а не перебивается из JS. */
+  previewCard.classList.remove('is-expense','is-income','is-transfer');
+  previewCard.classList.add(isTransfer ? 'is-transfer' : (isExp ? 'is-expense' : 'is-income'));
+  document.getElementById('pvType').textContent = isTransfer ? 'Перевод' : (isExp ? 'Расход' : 'Доход');
+  document.getElementById('pvAmount').textContent =
+    (isTransfer ? '⇄ ' : (isExp ? '−' : '+')) + fmtMoney(draft.amount, draft.currency);
+
+  let chips;
+  if (isTransfer){
+    const from = accById(draft.fromAccountId), to = accById(draft.toAccountId);
+    chips = [
+      `<span class="chip editable" data-edit="from"><span class="chip-lbl">со счёта</span>${icon(from.ic,16)}${esc(from.name)}</span>`,
+      `<span class="chip editable" data-edit="to"><span class="chip-lbl">на счёт</span>${icon(to.ic,16)}${esc(to.name)}</span>`,
+    ];
+  } else {
+    const cat = getCat(draft.categoryId);
+    const acc = accById(draft.accountId);
+    chips = [
+      `<span class="chip editable" data-edit="cat"><span class="chip-lbl">категория</span>${icon(cat.id,16)}${esc(cat.name)}</span>`,
+      `<span class="chip editable" data-edit="acc"><span class="chip-lbl">счёт</span>${icon(acc.ic,16)}${esc(acc.name)}</span>`,
+    ];
+    if (isExp){
+      chips.push(`<span class="chip editable person-tag" data-edit="person"><span class="chip-lbl">на кого</span>${esc(draft.person)}</span>`);
+    }
+  }
+  /* Сумма не распознана — раньше превью просто показывало «−0», и человек не
+     понимал, ошибся он или приложение. Говорим прямо и подсказываем действие. */
+  /* Дату можно поставить до сохранения — «вчерашний ужин» вносится сразу,
+     без последующей правки. Чип показывается только если дата не сегодняшняя,
+     чтобы не засорять обычный сценарий. */
+  const isToday = dateInputValue(draft.ts || Date.now()) === dateInputValue(Date.now());
+  chips.push(`<span class="chip editable" data-edit="date"><span class="chip-lbl">когда</span>${
+    isToday ? 'Сегодня' : esc(fmtDate(draft.ts))}</span>`);
+
+  const notes = [];
+  if (!draft.amount) notes.push('Не понял сумму — нажми на цифру и впиши её');
+  const w = draft.warnings || [];
+  if (w.includes('multiple_amounts')) notes.push('В тексте несколько чисел — взял первое, проверь сумму');
+  if (w.includes('amount_capped'))    notes.push('Сумма слишком большая, обрезал — проверь');
+
+  chips.push(...notes.map(n => `<span class="chip" style="background:var(--warn-bg,rgba(0,0,0,.14))">${icon('warning',14)} ${esc(n)}</span>`));
+
+  document.getElementById('pvChips').innerHTML = chips.join('');
+  document.getElementById('pvNote').value = draft.note || '';
+
+  document.querySelectorAll('#pvChips .editable').forEach(ch =>
+    ch.addEventListener('click', () => editChip(ch.dataset.edit)));
+}
+
+// Заполнить недостающие поля черновика при смене типа
+function ensureDraftDefaults(){
+  if (draft.type === 'income' && !INCOME_CATEGORIES.find(c=>c.id===draft.categoryId))
+    draft.categoryId = 'otherin';
+  if (draft.type === 'expense' && !EXPENSE_CATEGORIES.find(c=>c.id===draft.categoryId))
+    draft.categoryId = 'other';
+  if (draft.type === 'transfer'){
+    if (!draft.fromAccountId) draft.fromAccountId = draft.accountId || state.defaultAccountId;
+    if (!draft.toAccountId || draft.toAccountId === draft.fromAccountId){
+      const other = state.accounts.find(a => a.id !== draft.fromAccountId);
+      draft.toAccountId = other ? other.id : draft.fromAccountId;
+    }
+  }
+}
+
+document.getElementById('flipType').addEventListener('click', () => {
+  if (!draft) return;
+  haptic();
+  const order = { expense:'income', income:'transfer', transfer:'expense' };
+  draft.type = order[draft.type] || 'expense';
+  ensureDraftDefaults();
+  renderPreview();
+});
+
+document.getElementById('pvAmount').addEventListener('click', () => editChip('amount'));
+document.getElementById('pvNote').addEventListener('input', e => { if (draft) draft.note = e.target.value; });
+
+function editChip(kind){
+  haptic();
+  /* Главная метрика качества парсера: что именно люди правят руками.
+     Много правок категории — значит ключевые слова слабые. */
+  track('chip_edit_' + kind);
+  if (kind === 'amount'){
+    openNumberModal('Сумма', draft.amount, val => { draft.amount = val; renderPreview(); });
+  } else if (kind === 'date'){
+    openDatePicker(draft.ts || Date.now(), ts => { draft.ts = ts; renderPreview(); });
+  } else if (kind === 'cat'){
+    openCategoryPicker(draft.type, id => { draft.categoryId = id; renderPreview(); });
+  } else if (kind === 'acc'){
+    openAccountPicker(id => { draft.accountId = id; renderPreview(); });
+  } else if (kind === 'from'){
+    openAccountPicker(id => {
+      draft.fromAccountId = id;
+      if (draft.toAccountId === id){
+        const o = state.accounts.find(a => a.id !== id); draft.toAccountId = o ? o.id : id;
+      }
+      renderPreview();
+    });
+  } else if (kind === 'to'){
+    openAccountPicker(id => {
+      draft.toAccountId = id;
+      if (draft.fromAccountId === id){
+        const o = state.accounts.find(a => a.id !== id); draft.fromAccountId = o ? o.id : id;
+      }
+      renderPreview();
+    });
+  } else if (kind === 'person'){
+    openPersonPicker(p => { draft.person = p; renderPreview(); });
+  }
+}
+
+document.getElementById('cancelParse').addEventListener('click', () => {
+  previewCard.classList.add('hidden'); nlInput.value=''; draft = null;
+});
+document.getElementById('saveTx').addEventListener('click', () => {
+  if (!draft) return;
+  if (!draft.amount){ toast('Укажи сумму'); haptic('err'); return; }
+  if (draft.type === 'transfer'){
+    if (draft.fromAccountId === draft.toAccountId){
+      toast('Счета должны отличаться'); haptic('err'); return;
+    }
+    state.transactions.push({
+      id: uid(), type: 'transfer', amount: draft.amount, currency: draft.currency,
+      fromAccountId: draft.fromAccountId, toAccountId: draft.toAccountId,
+      note: draft.note || '', ts: draft.ts || Date.now(),
+    });
+    save(); haptic('ok'); toast('Перевод сохранён');
+  } else {
+    state.transactions.push({
+      id: uid(), type: draft.type, amount: draft.amount, currency: draft.currency,
+      categoryId: draft.categoryId, accountId: draft.accountId,
+      person: draft.type === 'expense' ? draft.person : 'Я',
+      note: draft.note || '', ts: draft.ts || Date.now(),
+    });
+    save(); haptic('ok');
+    toast(savedHint(draft));
+  }
+  /* Ключевая метрика продукта: сохранил ли человек первую операцию вообще. */
+  if (state.transactions.length === 1) track('tx_first');
+  track('tx_saved');
+  track('tx_via_text');
+
+  markNewTx(state.transactions[state.transactions.length - 1].id);
+  previewCard.classList.add('hidden'); nlInput.value=''; draft = null;
+  renderAddScreen();
+});
+
+/* ============================================================
+   TRANSACTION ROW (shared)
+   ============================================================ */
+/* id только что созданной операции — её строка въезжает один раз.
+   Сбрасывается сразу после отрисовки, иначе анимация повторялась бы при
+   каждом обновлении списка. */
+let lastNewTxId = null;
+function markNewTx(id){
+  lastNewTxId = id;
+  setTimeout(() => { lastNewTxId = null; }, 0);
+}
+
+function txRow(t){
+  const isNew = t.id === lastNewTxId ? ' is-new' : '';
+  if (t.type === 'transfer'){
+    const from = accById(t.fromAccountId), to = accById(t.toAccountId);
+    return `<div class="tx-item${isNew}" data-tx="${esc(t.id)}">
+      <div class="tx-emoji" style="background:var(--bg-2)">${icon('transfer',18)}</div>
+      <div class="tx-main">
+        <div class="tx-cat">Перевод</div>
+        <div class="tx-meta">${icon(from.ic,16)}${esc(from.name)} → ${icon(to.ic,16)}${esc(to.name)}</div>
+      </div>
+      <div class="tx-amt">${fmtMoney(t.amount,t.currency)}</div>
+    </div>`;
+  }
+  const cat = getCat(t.categoryId);
+  const acc = accById(t.accountId);
+  const sign = t.type === 'income' ? '+' : '−';
+  const meta = [acc.name];
+  if (t.type === 'expense' && t.person && t.person !== 'Я') meta.push('· ' + t.person);
+  if (t.note && t.note.toLowerCase() !== cat.name.toLowerCase()) meta.unshift(t.note);
+  return `<div class="tx-item${isNew}" data-tx="${esc(t.id)}">
+    <div class="tx-emoji" style="background:${softBg(cat.color)};color:${cat.color}">${icon(cat.id,18)}</div>
+    <div class="tx-main">
+      <div class="tx-cat">${esc(cat.name)}</div>
+      <div class="tx-meta">${esc(meta.join(' '))}</div>
+    </div>
+    <div class="tx-amt ${t.type==='income'?'inc':'exp'}">${sign}${fmtMoney(t.amount,t.currency)}</div>
+  </div>`;
+}
+function bindTxRows(scope){
+  scope.querySelectorAll('[data-tx]').forEach(row =>
+    row.addEventListener('click', () => openTxEditor(row.dataset.tx)));
+}
+
+/* ============================================================
+   ИСТОРИЯ (History)
+   ============================================================ */
+document.querySelectorAll('#historyTabs .tab').forEach(t =>
+  t.addEventListener('click', () => {
+    haptic();
+    ui.historyTab = t.dataset.htab;
+    document.querySelectorAll('#historyTabs .tab').forEach(x=>x.classList.toggle('active', x===t));
+    document.querySelector('[data-hview="tx"]').classList.toggle('hidden', ui.historyTab!=='tx');
+    document.querySelector('[data-hview="cat"]').classList.toggle('hidden', ui.historyTab!=='cat');
+    if (ui.historyTab === 'cat') renderGlossary();
+  }));
+document.getElementById('txSearch').addEventListener('input', renderTxList);
+document.getElementById('txFilter').addEventListener('change', renderTxList);
+
+function renderHistory(){ renderTxList(); if (ui.historyTab==='cat') renderGlossary(); }
+
+function renderTxList(){
+  const q = document.getElementById('txSearch').value.trim().toLowerCase();
+  const filter = document.getElementById('txFilter').value;
+  let list = [...state.transactions].sort((a,b)=>b.ts-a.ts);
+  if (filter !== 'all') list = list.filter(t => t.type === filter);
+  if (q) list = list.filter(t => {
+    const cat = getCat(t.categoryId);
+    return (t.note||'').toLowerCase().includes(q) || cat.name.toLowerCase().includes(q)
+      || (t.person||'').toLowerCase().includes(q);
+  });
+  const box = document.getElementById('fullTxList');
+  if (!list.length){
+    /* Пустая база и пустой поиск — разные ситуации, и подсказки нужны разные. */
+    box.innerHTML = state.transactions.length
+      ? `<div class="empty">Ничего не нашлось${q ? ` по запросу «${esc(q)}»` : ''}<br>Попробуй другое слово или сними фильтр</div>`
+      : `<div class="empty">Здесь появятся твои операции<br>Добавь первую на вкладке «Ввод»</div>`;
+    return;
+  }
+  /* Группируем по календарному дню, а не по подписи: «5 июля» разных лет
+     склеивались бы в одну группу. */
+  const groups = new Map();
+  for (const t of list){
+    const d = new Date(t.ts);
+    const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    if (!groups.has(key)) groups.set(key, { label: fmtDate(t.ts), items: [] });
+    groups.get(key).items.push(t);
+  }
+  box.innerHTML = [...groups.values()].map(({ label, items }) => {
+    // в итог дня идут только операции в основной валюте
+    const sum = items.reduce((s,t) => {
+      if (t.type === 'transfer') return s;
+      if (t.currency && t.currency !== state.currency) return s;
+      return s + (t.type === 'income' ? t.amount : -t.amount);
+    }, 0);
+    return `<div class="tx-date-group">
+      <div class="tx-date-label">${esc(label)} · <span style="color:${sum<0?'var(--red)':'var(--green)'}">${sum<0?'−':'+'}${fmtMoney(Math.abs(sum))}</span></div>
+      ${items.map(txRow).join('')}
+    </div>`;
+  }).join('');
+  bindTxRows(box);
+}
+
+function renderGlossary(){
+  const box = document.getElementById('catGlossary');
+  const groups = {};
+  EXPENSE_CATEGORIES.forEach(c => { (groups[c.group]=groups[c.group]||[]).push(c); });
+  const usage = {};
+  state.transactions.forEach(t => { usage[t.categoryId] = (usage[t.categoryId]||0) + (t.type==='expense'?t.amount:0); });
+  box.innerHTML = Object.entries(groups).map(([g, cats]) => `
+    <div class="cat-group">
+      <div class="cat-group-title">${g}</div>
+      <div class="cat-tiles">
+        ${cats.map(c => `<div class="cat-tile">
+          <div class="ci" style="background:${softBg(c.color)};color:${c.color}">${icon(c.id,18)}</div>
+          <span>${esc(c.name)}</span>
+          ${usage[c.id] ? `<small style="color:var(--ink-soft)">${fmtMoney(usage[c.id])}</small>` : ''}
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   TX EDITOR (edit/delete)
+   ============================================================ */
+/* Удаление операции. Если это было погашение долга — откатываем и сам долг,
+   иначе деньги на счёте вернутся, а долг останется погашенным навсегда. */
+function deleteTx(id){
+  const t = state.transactions.find(x => x.id === id);
+  if (!t) return;
+  if (t.debtId){
+    const d = state.debts.find(x => x.id === t.debtId);
+    if (d) d.paid = Math.max(0, d.paid - t.amount);
+  }
+  state.transactions = state.transactions.filter(x => x.id !== id);
+  track('tx_deleted');
+  save(); haptic('ok'); closeModal(); toast('Удалено');
+  renderTxList(); renderAddScreen();
+  if (ui.screen === 'debts') renderDebts();
+}
+
+/* ---- дата операции ---- */
+function dateInputValue(ts){
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+/* Меняем день, сохраняя время суток: порядок операций внутри дня не путается. */
+function withDate(ts, ymd){
+  const [y,m,d] = String(ymd).split('-').map(Number);
+  if (!y || !m || !d) return ts;
+  const old = new Date(ts);
+  const next = new Date(y, m-1, d, old.getHours(), old.getMinutes(), old.getSeconds());
+  return next.getTime();
+}
+
+/* Полноценный редактор операции. Раньше здесь были только «Удалить» и «Готово»:
+   ошибку парсера нельзя было исправить, а вчерашнюю трату — внести вовсе. */
+function openTxEditor(id){
+  const orig = state.transactions.find(x=>x.id===id);
+  if (!orig) return;
+  haptic();
+  const edit = Object.assign({}, orig);   // правим копию, применяем по «Сохранить»
+  const linkedDebt = edit.debtId ? state.debts.find(d => d.id === edit.debtId) : null;
+
+  const render = () => {
+    const isTransfer = edit.type === 'transfer';
+    const color = isTransfer ? 'var(--blue)' : (edit.type === 'income' ? 'var(--green)' : 'var(--red)');
+    const sign  = isTransfer ? '⇄ ' : (edit.type === 'income' ? '+' : '−');
+
+    let chips;
+    if (isTransfer){
+      const from = accById(edit.fromAccountId), to = accById(edit.toAccountId);
+      chips = [
+        `<span class="chip editable" data-edit="from"><span class="chip-lbl">со счёта</span>${icon(from.ic,16)}${esc(from.name)}</span>`,
+        `<span class="chip editable" data-edit="to"><span class="chip-lbl">на счёт</span>${icon(to.ic,16)}${esc(to.name)}</span>`,
+      ];
+    } else {
+      const cat = getCat(edit.categoryId), acc = accById(edit.accountId);
+      chips = [
+        `<span class="chip editable" data-edit="cat"><span class="chip-lbl">категория</span>${icon(cat.id,16)}${esc(cat.name)}</span>`,
+        `<span class="chip editable" data-edit="acc"><span class="chip-lbl">счёт</span>${icon(acc.ic,16)}${esc(acc.name)}</span>`,
+      ];
+      if (edit.type === 'expense')
+        chips.push(`<span class="chip editable person-tag" data-edit="person"><span class="chip-lbl">на кого</span>${esc(edit.person || 'Я')}</span>`);
+    }
+
+    openModal(`
+      <h3>${isTransfer ? 'Перевод' : 'Операция'}</h3>
+      <div class="preview-amount editable" id="edAmount" style="color:${color};margin:0 0 4px;cursor:pointer">
+        ${sign}${fmtMoney(edit.amount, edit.currency)}</div>
+      <div class="debt-note" style="margin-bottom:12px">Нажми на сумму, чтобы изменить</div>
+
+      <div class="chips" style="margin-bottom:14px">${chips.join('')}</div>
+
+      <div class="modal-field"><label>Дата</label>
+        <input id="edDate" type="date" value="${dateInputValue(edit.ts)}" /></div>
+      <div class="modal-field"><label>Заметка</label>
+        <input id="edNote" value="${esc(edit.note || '')}" placeholder="необязательно" /></div>
+
+      ${linkedDebt ? `<div class="debt-note">${icon('link',14)} Связано с долгом: ${esc(linkedDebt.who)}. Изменение суммы пересчитает долг.</div>` : ''}
+
+      <div class="preview-actions" style="margin-top:16px">
+        <button class="pill-btn danger" id="delTx">Удалить</button>
+        <button class="pill-btn accent" id="edSaveTx">Сохранить</button>
+      </div>
+    `, () => {
+      document.getElementById('edAmount').addEventListener('click', () => {
+        edit.note = document.getElementById('edNote').value;
+        edit.ts = withDate(edit.ts, document.getElementById('edDate').value);
+        openNumberModal('Сумма', edit.amount, v => { if (v) edit.amount = v; render(); });
+      });
+
+      document.querySelectorAll('#modalBody .chip.editable').forEach(ch =>
+        ch.addEventListener('click', () => {
+          edit.note = document.getElementById('edNote').value;
+          edit.ts = withDate(edit.ts, document.getElementById('edDate').value);
+          const kind = ch.dataset.edit;
+          if (kind === 'cat')    openCategoryPicker(edit.type, v => { edit.categoryId = v; render(); });
+          if (kind === 'acc')    openAccountPicker(v => { edit.accountId = v; render(); });
+          if (kind === 'person') openPersonPicker(v => { edit.person = v; render(); });
+          if (kind === 'from')   openAccountPicker(v => { edit.fromAccountId = v; render(); });
+          if (kind === 'to')     openAccountPicker(v => { edit.toAccountId = v; render(); });
+        }));
+
+      document.getElementById('delTx').addEventListener('click', () => deleteTx(id));
+
+      /* Идентификатор именно edSaveTx, а не saveTx: на экране ввода уже есть
+         кнопка с таким id, и getElementById возвращал бы её — кнопка в окне
+         оказывалась мёртвой. */
+      document.getElementById('edSaveTx').addEventListener('click', () => {
+        edit.note = document.getElementById('edNote').value.trim();
+        edit.ts = withDate(edit.ts, document.getElementById('edDate').value);
+
+        if (edit.type === 'transfer' && edit.fromAccountId === edit.toAccountId){
+          toast('Счета перевода совпадают'); return;
+        }
+        if (!edit.amount){ toast('Укажи сумму'); return; }
+
+        /* Если это погашение долга и сумма изменилась — двигаем и долг,
+           иначе они разъедутся. */
+        if (linkedDebt && edit.amount !== orig.amount){
+          linkedDebt.paid = Math.max(0, linkedDebt.paid - orig.amount + edit.amount);
+        }
+
+        Object.assign(orig, edit);
+        if (!save()) return;
+        track('tx_edited');
+        haptic('ok'); closeModal(); toast('Изменено');
+        renderTxList(); renderAddScreen();
+        if (ui.screen === 'dash')  renderDash();
+        if (ui.screen === 'debts') renderDebts();
+      });
+    });
+  };
+
+  render();
+}
+
+/* ============================================================
+   ДАШБОРД (Dashboard)
+   ============================================================ */
+document.getElementById('prevMonth').addEventListener('click', ()=>shiftMonth(-1));
+document.getElementById('nextMonth').addEventListener('click', ()=>shiftMonth(1));
+function shiftMonth(dir){
+  const [y,m] = ui.dashMonth.split('-').map(Number);
+  const d = new Date(y, m-1+dir, 1);
+  ui.dashMonth = monthKey(d); haptic(); renderDash();
+}
+
+function renderDash(){
+  document.getElementById('monthLabel').textContent = monthLabel(ui.dashMonth);
+  /* В итогах участвуют только операции в основной валюте — иначе доллары
+     сложились бы с сумами как обычные числа и цифры молча врали бы. */
+  const txs = state.transactions.filter(t =>
+    txMonth(t) === ui.dashMonth && (!t.currency || t.currency === state.currency));
+  const income = txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense = txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  document.getElementById('statIncome').textContent = fmtMoney(income);
+  document.getElementById('statExpense').textContent = fmtMoney(expense);
+
+  renderDonut(txs, expense);
+  renderBudgets(txs);
+  renderSelfOthers(txs);
+  renderBars(txs);
+  renderAccountsMini();
+}
+
+/* ---------- Бюджеты / лимиты ---------- */
+function renderBudgets(txs){
+  const box = document.getElementById('budgetList');
+  const entries = Object.entries(state.budgets || {}).filter(([id,lim]) => lim > 0);
+  if (!entries.length){
+    box.innerHTML = `<div class="empty">Лимиты не заданы. Нажми «+ Лимит», чтобы держать траты по категориям под контролем</div>`;
+    return;
+  }
+  const spentByCat = {};
+  txs.filter(t => t.type === 'expense').forEach(t =>
+    spentByCat[t.categoryId] = (spentByCat[t.categoryId]||0) + t.amount);
+  // самые «горящие» лимиты — вверху
+  entries.sort((a,b) => (spentByCat[b[0]]||0)/b[1] - (spentByCat[a[0]]||0)/a[1]);
+  box.innerHTML = entries.map(([id,lim]) => {
+    const cat = getCat(id);
+    const spent = spentByCat[id] || 0;
+    const pct = Math.round(spent/lim*100);
+    const over = spent > lim;
+    const warn = !over && pct >= 80;
+    const cls = over ? 'over' : warn ? 'warn' : 'ok';
+    const flag = over ? '!' : warn ? '~' : '';
+    const remain = lim - spent;
+    return `<div class="budget-row" data-budget="${id}">
+      <div class="budget-top">
+        <span class="budget-name">${icon(cat.id,16)}${esc(cat.name)} ${flag}</span>
+        <span class="budget-nums">${fmtMoney(spent)} / ${fmtMoney(lim)}</span>
+      </div>
+      <div class="budget-bar"><div class="budget-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+      <div class="budget-sub ${over?'over':''}">
+        ${over ? `превышен на ${fmtMoney(spent-lim)}` : `осталось ${fmtMoney(remain)} · ${pct}%`}
+      </div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-budget]').forEach(r =>
+    r.addEventListener('click', () => openBudgetEditor(r.dataset.budget)));
+}
+
+document.getElementById('addBudgetBtn').addEventListener('click', () => {
+  haptic();
+  openCategoryPicker('expense', catId => openBudgetEditor(catId));
+});
+
+function openBudgetEditor(catId){
+  const cat = getCat(catId);
+  const cur = state.budgets[catId] || 0;
+  openModal(`
+    <h3>${icon(cat.id,18)} ${esc(cat.name)}</h3>
+    <div class="debt-note">Месячный лимит расходов по категории</div>
+    <div class="modal-field"><input id="budInp" inputmode="decimal" value="${cur||''}"
+      placeholder="например 2 млн" style="font-size:22px;font-weight:900;text-align:center" /></div>
+    <div class="debt-note" id="budHint"></div>
+    <div class="preview-actions" style="margin-top:8px">
+      ${cur ? `<button class="pill-btn danger" id="budDel">Убрать лимит</button>` : ''}
+      <button class="pill-btn accent" id="budSave">Сохранить</button>
+    </div>
+  `, () => {
+    const inp = document.getElementById('budInp'), hint = document.getElementById('budHint');
+    inp.focus();
+    const upd = () => { const p = parseAmountAndCurrency(inp.value, state.currency);
+      hint.textContent = p.amount ? '= ' + fmtMoney(p.amount) : ''; };
+    inp.addEventListener('input', upd); upd();
+    document.getElementById('budSave').addEventListener('click', () => {
+      const p = parseAmountAndCurrency(inp.value, state.currency);
+      if (!p.amount){ toast('Укажи сумму'); return; }
+      state.budgets[catId] = p.amount; save(); haptic('ok'); closeModal(); renderDash();
+      toast('Лимит сохранён');
+    });
+    const del = document.getElementById('budDel');
+    if (del) del.addEventListener('click', () => {
+      delete state.budgets[catId]; save(); haptic(); closeModal(); renderDash(); toast('Лимит убран');
+    });
+  });
+}
+
+function renderDonut(txs, totalExp){
+  const byCat = {};
+  txs.filter(t=>t.type==='expense').forEach(t => byCat[t.categoryId] = (byCat[t.categoryId]||0)+t.amount);
+  const arr = Object.entries(byCat).map(([id,v])=>({cat:getCat(id), v})).sort((a,b)=>b.v-a.v);
+  const svg = document.getElementById('donut');
+  document.getElementById('donutTotal').textContent = fmtMoney(totalExp);
+
+  if (!arr.length){
+    svg.innerHTML = `<circle cx="100" cy="100" r="70" fill="none" stroke="var(--track)" stroke-width="34"/>`;
+    document.getElementById('donutLegend').innerHTML = `<div class="empty">Нет расходов за месяц</div>`;
+    return;
+  }
+  const R = 70, C = 2*Math.PI*R;
+  const GAP = 2;                    // зазор между секторами — читается даже при близких цветах
+  let offset = 0, segs = '';
+  arr.forEach(a => {
+    const len = (a.v / totalExp) * C;
+    const draw = Math.max(len - GAP, 0.5);   // тонкие сектора не должны исчезать совсем
+    segs += `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${a.cat.color}"
+      stroke-width="34" stroke-dasharray="${draw} ${C-draw}" stroke-dashoffset="${-offset}"
+      transform="rotate(-90 100 100)"/>`;
+    offset += len;
+  });
+  svg.innerHTML = segs;
+
+  /* Легенда показывала 7 строк, а секторов рисовалось сколько угодно — остаток
+     выглядел как «цвета без подписи». Сворачиваем хвост в одну строку. */
+  const TOP = 7;
+  const head = arr.slice(0, TOP);
+  const tail = arr.slice(TOP);
+  const tailSum = tail.reduce((s,a)=>s+a.v, 0);
+  const rows = head.map(a => {
+    const pct = Math.round(a.v/totalExp*100);
+    return `<div class="legend-item">
+      <span class="legend-dot" style="background:${a.cat.color}"></span>
+      <span class="legend-name">${esc(a.cat.name)}</span>
+      <span class="legend-val">${fmtMoney(a.v)}</span>
+      <span class="legend-pct">${pct}%</span>
+    </div>`;
+  });
+  if (tail.length){
+    rows.push(`<div class="legend-item">
+      <span class="legend-dot" style="background:var(--ink-soft)"></span>
+      <span class="legend-name">Ещё ${tail.length} ${plural(tail.length,'категория','категории','категорий')}</span>
+      <span class="legend-val">${fmtMoney(tailSum)}</span>
+      <span class="legend-pct">${Math.round(tailSum/totalExp*100)}%</span>
+    </div>`);
+  }
+  document.getElementById('donutLegend').innerHTML = rows.join('');
+}
+
+function renderSelfOthers(txs){
+  const box = document.getElementById('selfOthers');
+  const exp = txs.filter(t=>t.type==='expense');
+  const byPerson = {};
+  exp.forEach(t => { const p = t.person||'Я'; byPerson[p] = (byPerson[p]||0)+t.amount; });
+  const total = Object.values(byPerson).reduce((s,v)=>s+v,0);
+  if (!total){ box.innerHTML = `<div class="empty">Нет данных</div>`; return; }
+  const arr = Object.entries(byPerson).sort((a,b)=>b[1]-a[1]);
+  const palette = ['var(--violet)','var(--pink)','var(--sky)','var(--orange)','var(--lime-d)'];
+  box.innerHTML = arr.map(([p,v],i) => {
+    const pct = Math.round(v/total*100);
+    return `<div class="so-row">
+      <div class="so-top"><span>${p==='Я' ? icon('self',15)+'На себя' : icon('others',15)+esc(p)}</span><span>${fmtMoney(v)} · ${pct}%</span></div>
+      <div class="so-bar"><div class="so-fill" style="width:${pct}%;background:${palette[i%palette.length]}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderBars(txs){
+  const svg = document.getElementById('bars');
+  const [y,m] = ui.dashMonth.split('-').map(Number);
+  const days = new Date(y, m, 0).getDate();
+  const daily = new Array(days).fill(0);
+  txs.filter(t=>t.type==='expense').forEach(t => { daily[new Date(t.ts).getDate()-1] += t.amount; });
+  const max = Math.max(...daily, 1);
+  const W = 320, H = 140, pad = 10, bw = (W - pad*2) / days;
+  let bars = '';
+  daily.forEach((v,i) => {
+    const h = v/max * (H - 24);
+    const x = pad + i*bw;
+    // --i задаёт задержку роста: столбцы поднимаются волной слева направо
+    bars += `<rect style="--i:${i}" x="${x+bw*0.15}" y="${H-16-h}" width="${bw*0.7}" height="${Math.max(h,v?2:0)}"
+      rx="2" fill="${v?'var(--violet)':'var(--track)'}"/>`;
+  });
+  // подписи 1, 10, 20, последний
+  [1,10,20,days].forEach(d => {
+    const x = pad + (d-1)*bw + bw/2;
+    bars += `<text x="${x}" y="${H-3}" font-size="9" fill="#6B675C" text-anchor="middle" font-weight="700">${d}</text>`;
+  });
+  svg.innerHTML = bars;
+}
+
+function renderAccountsMini(){
+  const box = document.getElementById('accountsMini');
+  box.innerHTML = state.accounts.map(a => {
+    const b = accountBalance(a.id);
+    const foreign = accountForeign(a.id);
+    const extra = Object.entries(foreign)
+      .map(([code, v]) => `${v > 0 ? '+' : '−'}${fmtMoney(Math.abs(v), code)}`).join(' · ');
+    return `<div class="acc-row">
+      <div class="acc-ic">${icon(a.ic,18)}</div>
+      <div class="acc-name">${esc(a.name)}</div>
+      <div class="acc-bal ${b<0?'neg':''}">${fmtMoney(b)}${
+        extra ? `<small style="display:block;font-weight:700;font-size:11px;color:var(--ink-soft)">${extra}</small>` : ''}</div>
+    </div>`;
+  }).join('') + `<div class="acc-row" style="border-top:2px solid var(--ink);margin-top:4px;padding-top:12px">
+      <div class="acc-name" style="font-weight:900">Всего</div>
+      <div class="acc-bal" style="font-weight:900">${fmtMoney(totalBalance())}</div>
+    </div>`;
+}
+
+/* ============================================================
+   ДОЛГИ (Debts)
+   ============================================================ */
+document.getElementById('addDebtBtn').addEventListener('click', () => { haptic(); openDebtEditor(); });
+
+function renderDebts(){
+  /* Сводка только по основной валюте: долг в долларах и долг в сумах нельзя
+     сложить в одно число, не соврав. */
+  let toMe = 0, iOwe = 0, skipped = 0;
+  state.debts.forEach(d => {
+    const rem = d.amount - d.paid;
+    if (d.currency && d.currency !== state.currency){ if (rem > 0) skipped++; return; }
+    if (d.direction === 'tome') toMe += rem; else iOwe += rem;
+  });
+  document.getElementById('owedToMe').textContent = fmtMoney(toMe) + (skipped ? ' *' : '');
+  document.getElementById('iOwe').textContent = fmtMoney(iOwe) + (skipped ? ' *' : '');
+
+  const box = document.getElementById('debtList');
+  if (!state.debts.length){
+    box.innerHTML = `<div class="empty">Долгов нет<br>Добавь через кнопку выше</div>`;
+    return;
+  }
+  const sorted = [...state.debts].sort((a,b)=>(b.amount-b.paid)-(a.amount-a.paid));
+  box.innerHTML = sorted.map(d => {
+    const rem = d.amount - d.paid;
+    const pct = d.amount ? Math.round(d.paid/d.amount*100) : 0;
+    const closed = rem <= 0;
+    return `<div class="debt-card" style="${closed?'opacity:.6':''}">
+      <div class="debt-top">
+        <span class="debt-who">${icon(d.direction==='tome'?'debtin':'debtout',16)}${esc(d.who)}</span>
+        <span class="debt-dir ${d.direction}">${d.direction==='tome'?'мне должны':'я должен'}</span>
+      </div>
+      <div class="debt-amt" style="color:${d.direction==='tome'?'var(--green)':'var(--ink)'}">
+        ${fmtMoney(rem, d.currency)}${d.paid?` <span style="font-size:13px;color:var(--ink-soft)">из ${fmtMoney(d.amount,d.currency)}</span>`:''}</div>
+      ${d.paid?`<div class="debt-progress"><div class="debt-progress-fill" style="width:${pct}%"></div></div>`:''}
+      ${d.note?`<div class="debt-note">${icon('note',14)} ${esc(d.note)}</div>`:''}
+      <div class="debt-actions">
+        ${closed?`<button class="pill-btn accent" data-debtdone="${esc(d.id)}">${icon('check',16)}Закрыт — убрать</button>`
+          :`<button class="pill-btn accent" data-debtpay="${esc(d.id)}">${icon('acc-cash',16)}${d.direction==='tome'?'Вернули':'Погасить'}</button>
+            ${d.direction==='tome'?`<button class="pill-btn ghost" data-debtping="${esc(d.id)}">${icon('link',15)}Напомнить</button>`:''}
+            <button class="pill-btn ghost" data-debtdel="${esc(d.id)}">Удалить</button>`}
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('[data-debtpay]').forEach(b => b.addEventListener('click', ()=>settleDebt(b.dataset.debtpay)));
+  box.querySelectorAll('[data-debtping]').forEach(b => b.addEventListener('click', ()=>remindDebt(b.dataset.debtping)));
+  box.querySelectorAll('[data-debtdel]').forEach(b => b.addEventListener('click', ()=>confirmDeleteDebt(b.dataset.debtdel)));
+  box.querySelectorAll('[data-debtdone]').forEach(b => b.addEventListener('click', ()=>{
+    state.debts = state.debts.filter(x=>x.id!==b.dataset.debtdone); save(); haptic('ok'); renderDebts();
+  }));
+}
+
+/* Напоминание о долге через Telegram.
+   Напоминать о деньгах лично неловко — человек откладывает это неделями.
+   Приложение снимает неловкость: напоминает как бы не он, а трекер.
+   Побочный эффект: получатель видит ссылку и может завести себе такой же. */
+function remindDebt(id){
+  const d = state.debts.find(x => x.id === id);
+  if (!d) return;
+  haptic();
+  const rem = d.amount - d.paid;
+
+  const build = () => {
+    const note = d.note ? ` (${d.note})` : '';
+    const text = `Привет! Напоминаю про ${fmtMoney(rem, d.currency)}${note}. Веду в FineAI, чтобы не забывать такое.`;
+    return text;
+  };
+
+  openModal(`
+    <h3>Напомнить про долг</h3>
+    <div class="debt-note">${esc(d.who)} · ${fmtMoney(rem, d.currency)}</div>
+    <div class="modal-field"><label>Сообщение</label>
+      <input id="pingText" value="${esc(build())}" /></div>
+    <div class="debt-note">Откроется выбор чата в Telegram — просто выбери, кому отправить.</div>
+    <button class="pill-btn accent full" id="pingSend" style="margin-bottom:8px">Отправить в Telegram</button>
+    <button class="pill-btn ghost full" id="pingCopy" style="margin-bottom:8px">Скопировать текст</button>
+    <button class="pill-btn ghost full" id="pingCancel">Отмена</button>
+  `, () => {
+    const getText = () => document.getElementById('pingText').value.trim() || build();
+
+    document.getElementById('pingCancel').addEventListener('click', closeModal);
+
+    document.getElementById('pingSend').addEventListener('click', () => {
+      const link = 'https://t.me/share/url?url=' + encodeURIComponent(appLink()) +
+                   '&text=' + encodeURIComponent(getText());
+      track('debt_reminded');
+      save();
+      try{
+        if (TG && TG.openTelegramLink) TG.openTelegramLink(link);
+        else window.open(link, '_blank');
+      }catch(e){ toast('Не удалось открыть Telegram'); return; }
+      closeModal();
+    });
+
+    document.getElementById('pingCopy').addEventListener('click', async () => {
+      try{
+        await navigator.clipboard.writeText(getText() + ' ' + appLink());
+        track('debt_reminded');
+        save(); haptic('ok'); toast('Скопировано'); closeModal();
+      }catch(e){ toast('Не удалось скопировать'); }
+    });
+  });
+}
+
+/* Ссылка на само приложение — уходит вместе с напоминанием.
+   Пока приложение открыто не из Telegram, берём текущий адрес страницы. */
+function appLink(){
+  try{ return location.origin + location.pathname; }catch(e){ return ''; }
+}
+
+/* Кнопка «Удалить» стоит вплотную к «Погасить» — без подтверждения промах
+   пальцем стирает запись о деньгах безвозвратно. */
+function confirmDeleteDebt(id){
+  const d = state.debts.find(x => x.id === id);
+  if (!d) return;
+  haptic();
+  const rem = d.amount - d.paid;
+  openModal(`
+    <h3>Удалить долг?</h3>
+    <div class="debt-note">${esc(d.who)} · ${d.direction==='tome'?'должен тебе':'ты должен'} ${fmtMoney(rem, d.currency)}</div>
+    <div class="debt-note">Запись удалится совсем. Отменить будет нельзя.</div>
+    <div class="preview-actions" style="margin-top:16px">
+      <button class="pill-btn ghost" id="delDebtNo">Отмена</button>
+      <button class="pill-btn danger" id="delDebtYes">Удалить</button>
+    </div>
+  `, () => {
+    document.getElementById('delDebtNo').addEventListener('click', closeModal);
+    document.getElementById('delDebtYes').addEventListener('click', () => {
+      state.debts = state.debts.filter(x => x.id !== id);
+      save(); haptic('ok'); closeModal(); renderDebts(); toast('Долг удалён');
+    });
+  });
+}
+
+function openDebtEditor(){
+  let dir = 'tome';
+  openModal(`
+    <h3>Новый долг</h3>
+    <div class="modal-field">
+      <label>Тип</label>
+      <div class="seg" id="debtDir">
+        <button class="seg-btn active inc" data-dir="tome">${icon('debtin',16)}Мне должны</button>
+        <button class="seg-btn" data-dir="iowe">${icon('debtout',16)}Я должен</button>
+      </div>
+    </div>
+    <div class="modal-field"><label>Кто</label><input id="debtWho" placeholder="Коля" /></div>
+    <div class="modal-field"><label>Сумма</label><input id="debtAmt" inputmode="numeric" placeholder="100000 или 100к" /></div>
+    <div class="modal-field"><label>Комментарий</label><input id="debtNote" placeholder="необязательно" /></div>
+    <button class="pill-btn accent full" id="debtSave">Сохранить</button>
+  `, () => {
+    document.querySelectorAll('#debtDir .seg-btn').forEach(b => b.addEventListener('click', ()=>{
+      dir = b.dataset.dir;
+      document.querySelectorAll('#debtDir .seg-btn').forEach(x=>{
+        const on = x===b; x.classList.toggle('active', on);
+        x.classList.toggle('inc', on && dir==='tome'); x.classList.toggle('exp', on && dir==='iowe');
+      });
+    }));
+    document.getElementById('debtSave').addEventListener('click', () => {
+      const who = document.getElementById('debtWho').value.trim() || 'Без имени';
+      const amt = parseAmountAndCurrency(document.getElementById('debtAmt').value, state.currency);
+      if (!amt.amount){ toast('Укажи сумму'); return; }
+      state.debts.push({ id:uid(), who, direction:dir, amount:amt.amount, paid:0,
+        currency:amt.currency, note:document.getElementById('debtNote').value.trim(), ts:Date.now() });
+      track('debt_added');
+      save(); haptic('ok'); closeModal(); renderDebts(); toast('Долг добавлен');
+    });
+  });
+}
+
+function settleDebt(id){
+  const d = state.debts.find(x=>x.id===id);
+  if (!d) return;
+  haptic();
+  const rem = d.amount - d.paid;
+  let accId = state.defaultAccountId;
+  openModal(`
+    <h3>${d.direction==='tome'?'Вернули долг':'Погасить долг'}</h3>
+    <div class="debt-note">${esc(d.who)} · осталось ${fmtMoney(rem, d.currency)}</div>
+    <div class="modal-field"><label>Сумма</label>
+      <input id="payAmt" inputmode="numeric" value="${rem}" /></div>
+    <div class="modal-field"><label>${d.direction==='tome'?'На какой счёт':'С какого счёта'}</label>
+      <div class="opt-grid" id="payAcc"></div></div>
+    <button class="pill-btn accent full" id="paySave">Подтвердить</button>
+  `, () => {
+    const grid = document.getElementById('payAcc');
+    grid.innerHTML = state.accounts.map(a =>
+      `<div class="opt ${a.id===accId?'active':''}" data-acc="${esc(a.id)}">${icon(a.ic,16)}${esc(a.name)}</div>`).join('');
+    grid.querySelectorAll('[data-acc]').forEach(o => o.addEventListener('click', ()=>{
+      accId = o.dataset.acc;
+      grid.querySelectorAll('.opt').forEach(x=>x.classList.toggle('active', x===o));
+    }));
+    document.getElementById('paySave').addEventListener('click', () => {
+      const amt = parseAmountAndCurrency(document.getElementById('payAmt').value, d.currency).amount;
+      if (!amt){ toast('Укажи сумму'); return; }
+      /* Переплату нельзя молча урезать: деньги реально пришли, и если записать
+         только остаток долга, разница исчезнет из учёта. Спрашиваем. */
+      if (amt > rem){
+        askOverpay(d, amt, rem, accId);
+        return;
+      }
+      applyDebtPayment(d, amt, accId);
+      closeModal();
+      toast(d.direction==='tome'?'Деньги зачислены':'Долг погашен');
+    });
+  });
+}
+
+/* Что делать с суммой сверх остатка долга. */
+function askOverpay(d, amt, rem, accId){
+  const extra = amt - rem;
+  openModal(`
+    <h3>Больше, чем долг</h3>
+    <div class="debt-note">Остаток долга — ${fmtMoney(rem, d.currency)}, а ты вводишь ${fmtMoney(amt, d.currency)}.
+      Лишние ${fmtMoney(extra, d.currency)} нужно куда-то записать.</div>
+    <button class="pill-btn accent full" id="ovBoth" style="margin-bottom:8px">
+      Записать всё: долг закрыть, ${fmtMoney(extra, d.currency)} — как ${d.direction==='tome'?'доход':'расход'}</button>
+    <button class="pill-btn full" id="ovOnly" style="margin-bottom:8px">Записать только долг (${fmtMoney(rem, d.currency)})</button>
+    <button class="pill-btn ghost full" id="ovCancel">Отмена</button>
+  `, () => {
+    document.getElementById('ovCancel').addEventListener('click', closeModal);
+    document.getElementById('ovOnly').addEventListener('click', () => {
+      applyDebtPayment(d, rem, accId); closeModal(); toast('Долг закрыт');
+    });
+    document.getElementById('ovBoth').addEventListener('click', () => {
+      applyDebtPayment(d, rem, accId);
+      state.transactions.push({
+        id: uid(),
+        type: d.direction === 'tome' ? 'income' : 'expense',
+        amount: extra, currency: d.currency,
+        categoryId: d.direction === 'tome' ? 'otherin' : 'other',
+        accountId: accId, person: 'Я',
+        note: 'Сверх долга: ' + d.who,
+        ts: Date.now(),
+      });
+      save(); haptic('ok'); closeModal(); renderDebts();
+      toast('Записано полностью');
+    });
+  });
+}
+
+/* Движение денег по долгу вынесено отдельно: транзакция помнит debtId, чтобы
+   её удаление могло откатить погашение, а не разъехаться с долгом навсегда. */
+function applyDebtPayment(d, amount, accId){
+  d.paid += amount;
+  state.transactions.push({
+    id: uid(),
+    type: d.direction === 'tome' ? 'income' : 'expense',
+    amount, currency: d.currency,
+    categoryId: d.direction === 'tome' ? 'debtin' : 'debtout',
+    accountId: accId, person: 'Я',
+    debtId: d.id,
+    note: (d.direction === 'tome' ? 'Возврат долга: ' : 'Погашение долга: ') + d.who,
+    ts: Date.now(),
+  });
+  track('debt_settled');
+  save(); haptic('ok'); renderDebts();
+}
+
+/* ============================================================
+   НАСТРОЙКИ (Settings)
+   ============================================================ */
+function renderSettings(){
+  // тема
+  const tp = document.getElementById('themePicker');
+  const themes = [
+    { id:'light', ic:'theme-light', name:'Светлая' },
+    { id:'dark',  ic:'theme-dark',  name:'Тёмная' },
+  ];
+  const curTheme = resolvedTheme();
+  tp.innerHTML = themes.map(t =>
+    `<div class="theme-opt ${curTheme===t.id?'active':''}" data-theme-opt="${t.id}">
+      <span class="theme-ic">${icon(t.ic,18)}</span><span>${t.name}</span></div>`).join('');
+  tp.querySelectorAll('[data-theme-opt]').forEach(o => o.addEventListener('click', ()=>{
+    setTheme(o.dataset.themeOpt); renderSettings();
+  }));
+
+  // валюта
+  const cp = document.getElementById('currencyPicker');
+  cp.innerHTML = Object.values(CURRENCIES).map(c =>
+    `<div class="cur-opt ${state.currency===c.code?'active':''}" data-cur="${c.code}">
+      <span class="cur-sym">${c.sym}</span><span class="cur-code">${c.code}</span></div>`).join('');
+  cp.querySelectorAll('[data-cur]').forEach(o => o.addEventListener('click', ()=>{
+    state.currency = o.dataset.cur; save(); haptic(); renderSettings(); updateBrandBalance();
+  }));
+
+  // счета
+  const ae = document.getElementById('accountsEditor');
+  ae.innerHTML = state.accounts.map(a => `
+    <div class="acc-edit-row">
+      <span class="aer-ic" data-accicon="${esc(a.id)}">${icon(a.ic,18)}</span>
+      <span class="aer-name">${esc(a.name)} ${a.id===state.defaultAccountId?'<small style="color:var(--violet)">· по умолч.</small>':''}</span>
+      <button class="mini-btn" style="width:auto;padding:0 10px;height:34px;font-size:12px;background:var(--bg-2)" data-accinit="${esc(a.id)}">Остаток</button>
+      ${a.id!==state.defaultAccountId?`<button class="mini-btn" style="width:34px;height:34px;background:var(--bg-2)" data-accdef="${esc(a.id)}" aria-label="Сделать основным">${icon('star',15)}</button>`:''}
+      ${state.accounts.length>1?`<span class="aer-del" data-accdel="${esc(a.id)}">×</span>`:''}
+    </div>`).join('');
+  ae.querySelectorAll('[data-accdel]').forEach(b => b.addEventListener('click', ()=>{
+    const id = b.dataset.accdel;
+    if (state.transactions.some(t=>t.accountId===id||t.fromAccountId===id||t.toAccountId===id)){ toast('По счёту есть операции — нельзя удалить'); return; }
+    state.accounts = state.accounts.filter(a=>a.id!==id);
+    if (state.defaultAccountId===id) state.defaultAccountId = state.accounts[0].id;
+    save(); haptic(); renderSettings();
+  }));
+  ae.querySelectorAll('[data-accdef]').forEach(b => b.addEventListener('click', ()=>{
+    state.defaultAccountId = b.dataset.accdef; save(); haptic(); renderSettings();
+  }));
+  ae.querySelectorAll('[data-accicon]').forEach(s => s.addEventListener('click', ()=>{
+    const a = state.accounts.find(x=>x.id===s.dataset.accicon);
+    openAccountIconPicker(n => { a.ic = n; save(); renderSettings(); });
+  }));
+  /* Стартовый остаток: без него баланс считается только из введённых операций,
+     и после первой же траты человек видит минус вместо реальных денег. */
+  ae.querySelectorAll('[data-accinit]').forEach(b => b.addEventListener('click', ()=>{
+    const a = state.accounts.find(x=>x.id===b.dataset.accinit);
+    if (!a) return;
+    haptic();
+    openNumberModal(`Сколько сейчас на «${a.name}»?`, a.initialBalance || '', v => {
+      a.initialBalance = v || 0;
+      save(); renderSettings(); updateBrandBalance();
+      toast('Остаток обновлён');
+    });
+  }));
+
+  // статистика использования
+  const sb2 = document.getElementById('statsBox');
+  if (sb2){
+    const s = ensureStats();
+    const ev = s.events || {};
+    const daysUsed = Object.keys(s.days || {}).length;
+    const edits = Object.keys(ev).filter(k => k.startsWith('chip_edit_'))
+      .reduce((n,k) => n + ev[k], 0);
+    const saved = ev.tx_saved || 0;
+    /* Доля правок = насколько парсер угадывает. Больше трети — ключевые слова
+       надо чинить, а не звать новых людей. */
+    const accuracy = saved ? Math.max(0, Math.round((1 - edits / saved) * 100)) : null;
+
+    const rows = [
+      ['Пользуешься с', new Date(s.firstOpenTs).toLocaleDateString('ru-RU')],
+      ['Дней с записями', String(daysUsed)],
+      ['Дней подряд', String(activeDaysStreak())],
+      ['Операций записано', String(saved)],
+      ['Правок в разборе', String(edits)],
+    ];
+    if (accuracy !== null) rows.push(['Парсер угадывает', accuracy + '%']);
+
+    sb2.innerHTML = rows.map(([k,v]) =>
+      `<div class="acc-row"><div class="acc-name">${esc(k)}</div><div class="acc-bal">${esc(v)}</div></div>`).join('');
+  }
+
+  // копия в Telegram
+  const cs = document.getElementById('cloudStatus');
+  if (cs){
+    cloudStatusText(txt => { cs.textContent = txt; });
+    const sb = document.getElementById('cloudSaveBtn');
+    const lb = document.getElementById('cloudLoadBtn');
+    sb.onclick = () => {
+      if (!cloudAvailable()){ toast('Доступно только внутри Telegram'); return; }
+      haptic(); cs.textContent = 'Сохраняю…';
+      cloudSave(err => {
+        if (err){ toast('Не получилось сохранить копию'); cs.textContent = 'Ошибка сохранения'; return; }
+        haptic('ok'); toast('Копия сохранена');
+        cloudStatusText(t => { cs.textContent = t; });
+      });
+    };
+    lb.onclick = () => {
+      if (!cloudAvailable()){ toast('Доступно только внутри Telegram'); return; }
+      haptic(); cs.textContent = 'Читаю копию…';
+      cloudRead((err, next, meta) => {
+        cloudStatusText(t => { cs.textContent = t; });
+        if (err === 'empty'){ toast('Копии ещё нет'); return; }
+        if (err){ toast('Не удалось прочитать копию'); return; }
+        confirmRestore(next, meta);
+      });
+    };
+  }
+
+  // люди
+  const pe = document.getElementById('peopleEditor');
+  pe.innerHTML = state.people.map(p =>
+    `<span class="people-tag">${icon(p==='Я'?'self':'others',14)}${esc(p)} ${p!=='Я'?`<span class="pt-del" data-persondel="${esc(p)}">×</span>`:''}</span>`).join('');
+  pe.querySelectorAll('[data-persondel]').forEach(b => b.addEventListener('click', ()=>{
+    state.people = state.people.filter(p=>p!==b.dataset.persondel); save(); haptic(); renderSettings();
+  }));
+}
+
+document.getElementById('addAccBtn').addEventListener('click', () => {
+  const inp = document.getElementById('newAccName');
+  const name = inp.value.trim();
+  if (!name) return;
+  const low = name.toLowerCase();
+  const _type = /карт|card|visa|humo/.test(low) ? 'card' : /нал|cash|кэш/.test(low) ? 'cash' : 'custom';
+  state.accounts.push({ id:uid(), name, ic: accIconByType(_type), _type, initialBalance:0 });
+  inp.value=''; save(); haptic(); renderSettings();
+});
+document.getElementById('addPersonBtn').addEventListener('click', () => {
+  const inp = document.getElementById('newPersonName');
+  const name = inp.value.trim();
+  if (!name || state.people.includes(name)) { inp.value=''; return; }
+  state.people.push(name); inp.value=''; save(); haptic(); renderSettings();
+});
+
+/* Скачивание файла внутри Telegram WebView часто не срабатывает (особенно на
+   iOS), поэтому: элемент кладём в DOM, ссылку отзываем с задержкой, а при
+   неудаче предлагаем копию в буфер — её можно отправить себе в «Избранное». */
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const json = JSON.stringify(state, null, 2);
+  let started = false;
+  try{
+    const blob = new Blob([json], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fineai-backup.json';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    started = true;
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
+  }catch(e){ started = false; }
+
+  state.lastExportTs = Date.now();
+  save();
+
+  openModal(`
+    <h3>Бэкап</h3>
+    <div class="debt-note">${started
+      ? 'Файл <b>fineai-backup.json</b> должен был скачаться. Проверь загрузки — внутри Telegram скачивание срабатывает не всегда.'
+      : 'Скачать файл не получилось.'}</div>
+    <div class="debt-note">Надёжный способ: скопируй данные и отправь их себе в «Избранное» в Telegram.</div>
+    <button class="pill-btn accent full" id="copyBackup" style="margin-bottom:8px">Скопировать данные</button>
+    <button class="pill-btn ghost full" id="closeBackup">Закрыть</button>
+  `, () => {
+    document.getElementById('closeBackup').addEventListener('click', closeModal);
+    document.getElementById('copyBackup').addEventListener('click', async () => {
+      try{
+        await navigator.clipboard.writeText(json);
+        haptic('ok'); toast('Скопировано — вставь себе в «Избранное»');
+      }catch(e){
+        /* Clipboard API может быть недоступен — показываем текст для ручного копирования. */
+        modalBody.innerHTML = `<h3>Скопируй вручную</h3>
+          <div class="debt-note">Выдели весь текст и скопируй.</div>
+          <textarea readonly style="width:100%;height:180px;font-size:11px;font-family:monospace"></textarea>
+          <button class="pill-btn ghost full" id="closeBackup2" style="margin-top:10px">Закрыть</button>`;
+        modalBody.querySelector('textarea').value = json;
+        modalBody.querySelector('textarea').select();
+        document.getElementById('closeBackup2').addEventListener('click', closeModal);
+      }
+    });
+  });
+});
+
+document.getElementById('importBtn').addEventListener('click', ()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', e => {
+  const f = e.target.files[0];
+  e.target.value = '';           // иначе повторный выбор того же файла не сработает
+  if (!f) return;
+  const r = new FileReader();
+  r.onerror = () => toast('Не удалось прочитать файл');
+  r.onload = () => {
+    let incoming;
+    try{
+      incoming = JSON.parse(r.result);
+    }catch(err){
+      toast('Это не файл бэкапа — данные не тронуты');
+      return;
+    }
+    if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)
+        || (!('transactions' in incoming) && !('accounts' in incoming) && !('debts' in incoming))){
+      toast('Файл не похож на бэкап FineAI — данные не тронуты');
+      return;
+    }
+
+    /* Валидируем ДО записи. Раньше состояние сохранялось сразу, и один битый
+       файл убивал приложение навсегда — перезагрузка не помогала. */
+    let next;
+    try{
+      next = sanitizeState(incoming);
+    }catch(err){
+      toast('Файл повреждён — данные не тронуты');
+      return;
+    }
+
+    const prev = state;
+    openModal(`
+      <h3>Заменить всё?</h3>
+      <div class="debt-note">В файле: операций — ${next.transactions.length}, долгов — ${next.debts.length}, счетов — ${next.accounts.length}.</div>
+      <div class="debt-note">Сейчас у тебя: операций — ${prev.transactions.length}, долгов — ${prev.debts.length}. Всё это будет заменено.</div>
+      <div class="preview-actions" style="margin-top:16px">
+        <button class="pill-btn ghost" id="impNo">Отмена</button>
+        <button class="pill-btn accent" id="impYes">Заменить</button>
+      </div>
+    `, () => {
+      document.getElementById('impNo').addEventListener('click', closeModal);
+      document.getElementById('impYes').addEventListener('click', () => {
+        /* Страховка: прежнее состояние остаётся в отдельном ключе. */
+        try{ localStorage.setItem(LS_KEY + '_before_import', JSON.stringify(prev)); }catch(_){}
+        state = next;
+        if (!save()){ state = prev; closeModal(); return; }
+        haptic('ok'); closeModal(); toast('Импортировано');
+        applyTheme(); renderSettings(); updateBrandBalance();
+      });
+    });
+  };
+  r.readAsText(f);
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  openModal(`<h3>Сбросить всё?</h3><div class="debt-note">Удалятся все операции, счета и долги. Действие необратимо.</div>
+    <div class="preview-actions" style="margin-top:16px">
+      <button class="pill-btn ghost" id="resetNo">Отмена</button>
+      <button class="pill-btn danger" id="resetYes">Да, сбросить</button></div>`, () => {
+    document.getElementById('resetNo').addEventListener('click', closeModal);
+    document.getElementById('resetYes').addEventListener('click', ()=>{
+      state = defaultState(); save(); closeModal(); haptic('ok'); toast('Сброшено');
+      renderSettings(); updateBrandBalance();
+    });
+  });
+});
+
+/* ============================================================
+   MODALS & PICKERS
+   ============================================================ */
+const modalHost = document.getElementById('modalHost');
+const modalBody = document.getElementById('modalBody');
+document.getElementById('modalBackdrop').addEventListener('click', closeModal);
+/* Счётчик открытий. Закрытие теперь с анимацией и отложенной очисткой, а
+   несколько мест закрывают окно и тут же открывают следующее (выбор категории
+   -> обратно в редактор). Без этой метки отложенная очистка стёрла бы уже
+   открытое новое окно. */
+let modalSeq = 0;
+
+function openModal(html, onMount){
+  modalSeq++;
+  clearTimeout(closeModal._t);
+  modalHost.classList.remove('is-closing');
+  modalBody.innerHTML = html;
+  modalHost.classList.remove('hidden');
+  if (onMount) onMount();
+  syncBackButton();
+}
+
+function closeModal(){
+  // уже скрыто или уже закрывается — второй раз не запускаем
+  if (modalHost.classList.contains('hidden') || modalHost.classList.contains('is-closing')) return;
+  const seq = modalSeq;
+  modalHost.classList.add('is-closing');
+  syncBackButton();
+  clearTimeout(closeModal._t);
+  /* Именно таймаут, а не animationend: при выключенной анимации
+     (prefers-reduced-motion) событие не придёт и окно зависнет. */
+  closeModal._t = setTimeout(() => {
+    if (seq !== modalSeq) return;          // за это время открыли новое окно
+    modalHost.classList.add('hidden');
+    modalHost.classList.remove('is-closing');
+    modalBody.innerHTML = '';
+  }, 210);
+}
+
+function openNumberModal(title, value, cb){
+  openModal(`
+    <h3>${esc(title)}</h3>
+    <div class="modal-field"><input id="numInp" inputmode="decimal" value="${esc(value||'')}"
+      placeholder="0" style="font-size:24px;font-weight:900;text-align:center" /></div>
+    <div class="debt-note" id="numHint"></div>
+    <button class="pill-btn accent full" id="numSave">Ок</button>
+  `, () => {
+    const inp = document.getElementById('numInp');
+    const hint = document.getElementById('numHint');
+    inp.focus();
+    const upd = () => {
+      const p = parseAmountAndCurrency(inp.value, state.currency);
+      hint.textContent = p.amount ? '= ' + fmtMoney(p.amount, p.currency) : '';
+    };
+    inp.addEventListener('input', upd); upd();
+    document.getElementById('numSave').addEventListener('click', () => {
+      const p = parseAmountAndCurrency(inp.value, state.currency);
+      closeModal(); cb(p.amount);
+    });
+  });
+}
+
+/* Выбор даты: календарь плюс две кнопки для самых частых случаев. */
+function openDatePicker(ts, cb){
+  openModal(`
+    <h3>Когда это было</h3>
+    <div class="preview-actions" style="margin-bottom:12px">
+      <button class="pill-btn" id="dpToday">Сегодня</button>
+      <button class="pill-btn" id="dpYest">Вчера</button>
+    </div>
+    <div class="modal-field"><label>Другая дата</label>
+      <input id="dpInp" type="date" value="${dateInputValue(ts)}" max="${dateInputValue(Date.now())}" /></div>
+    <button class="pill-btn accent full" id="dpSave">Готово</button>
+  `, () => {
+    const pick = shiftDays => {
+      const d = new Date();
+      d.setDate(d.getDate() - shiftDays);
+      haptic(); closeModal(); cb(d.getTime());
+    };
+    document.getElementById('dpToday').addEventListener('click', () => pick(0));
+    document.getElementById('dpYest').addEventListener('click', () => pick(1));
+    document.getElementById('dpSave').addEventListener('click', () => {
+      const v = document.getElementById('dpInp').value;
+      haptic(); closeModal(); cb(withDate(ts, v));
+    });
+  });
+}
+
+function openCategoryPicker(type, cb){
+  const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  openModal(`<h3>Категория</h3><div class="cat-tiles" id="catPick"></div>`, () => {
+    const box = document.getElementById('catPick');
+    box.innerHTML = list.map(c =>
+      `<div class="cat-tile" data-cat="${c.id}">
+        <div class="ci" style="background:${softBg(c.color)};color:${c.color}">${icon(c.id,18)}</div><span>${esc(c.name)}</span></div>`).join('');
+    box.querySelectorAll('[data-cat]').forEach(o => o.addEventListener('click', ()=>{
+      haptic(); closeModal(); cb(o.dataset.cat);
+    }));
+  });
+}
+
+function openAccountPicker(cb){
+  openModal(`<h3>Счёт</h3><div class="opt-grid" id="accPick"></div>`, () => {
+    const box = document.getElementById('accPick');
+    box.innerHTML = state.accounts.map(a =>
+      `<div class="opt" data-acc="${esc(a.id)}">${icon(a.ic,16)}${esc(a.name)}</div>`).join('');
+    box.querySelectorAll('[data-acc]').forEach(o => o.addEventListener('click', ()=>{
+      haptic(); closeModal(); cb(o.dataset.acc);
+    }));
+  });
+}
+
+function openPersonPicker(cb){
+  openModal(`
+    <h3>На кого потрачено</h3>
+    <div class="opt-grid" id="perPick"></div>
+    <div class="add-inline" style="margin-top:12px">
+      <input id="perNew" placeholder="Другое имя" />
+      <button class="mini-btn" id="perAdd">+</button></div>
+  `, () => {
+    const box = document.getElementById('perPick');
+    box.innerHTML = state.people.map(p =>
+      `<div class="opt" data-per="${esc(p)}">${p==='Я' ? icon('self',16)+'На себя' : icon('others',16)+esc(p)}</div>`).join('');
+    box.querySelectorAll('[data-per]').forEach(o => o.addEventListener('click', ()=>{
+      haptic(); closeModal(); cb(o.dataset.per);
+    }));
+    document.getElementById('perAdd').addEventListener('click', ()=>{
+      const v = document.getElementById('perNew').value.trim();
+      if (!v) return;
+      if (!state.people.includes(v)){ state.people.push(v); save(); }
+      closeModal(); cb(v);
+    });
+  });
+}
+
+const ACC_ICONS = ['acc-card','acc-cash','acc-bank','acc-wallet','acc-coins','acc-piggy','acc-phone','acc-gem'];
+function openAccountIconPicker(cb){
+  openModal(`<h3>Иконка счёта</h3><div class="quick-grid" id="accIconPick"></div>`, () => {
+    const box = document.getElementById('accIconPick');
+    box.innerHTML = ACC_ICONS.map(n =>
+      `<button class="quick-tile" data-accic="${n}"><span class="qi">${icon(n,22)}</span></button>`).join('');
+    box.querySelectorAll('[data-accic]').forEach(o => o.addEventListener('click', ()=>{
+      haptic(); closeModal(); cb(o.dataset.accic);
+    }));
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+hydrateIcons();
+applyTheme();
+initAnalytics();
+go('add');
+
+/* Первое открытие отмечаем отдельно: без него не посчитать, сколько людей
+   дошло от «открыл» до «записал первую трату». */
+(function trackOpen(){
+  const s = ensureStats();
+  const isFirst = !s.events || !s.events.open;
+  track('open');
+  if (isFirst) track('open_first');
+  save();
+})();
+
+/* Пусто на устройстве, но есть копия в Telegram — значит человек сменил
+   телефон, переустановил Telegram или ему почистили кэш. Предлагаем вернуть
+   данные сами: сам он в настройки за этим не пойдёт. */
+(function offerRestoreOnEmpty(){
+  if (!cloudAvailable()) return;
+  if (state.transactions.length || state.debts.length) return;
+  cloudRead((err, next, meta) => {
+    if (err || !next) return;
+    if (!next.transactions.length && !next.debts.length) return;
+    confirmRestore(next, meta);
+  });
+})();
+
+</script>
+</body>
+</html>
+
